@@ -1,0 +1,57 @@
+# Command: npx hardhat run scripts/besu-measure.ts --network besu   (after ./besu/start.sh and deploy.ts)
+# 4-validator Besu 26.11.3 QBFT in Docker on one Windows 11 laptop. Contracts v2, unchanged. 2026-12-05 22:13 UTC
+
+=== 1. Consensus and network, read from the nodes ===
+client            : besu/v26.11.3/linux-x86_64/openjdk-java-25
+chainId           : 2026
+latest block      : 99
+qbft_getValidatorsByBlockNumber("latest") -> 4 validators
+   0x2189cfe02ba46796366f3967ea77d263ad952670  NGO A
+   0x48d7195914e8d00c47f7750afd69270b172076a5  NGO B
+   0xe573c800d1426ec4563e09b60034f5e48407fbd3  Partner bank
+   0xe6859c1fcce2c17761e778d220b55505d9aba5ec  Regulator
+qbft_getValidatorsByBlockNumber("0x1")    -> 4 validators (same set: true)
+qbft_getSignerMetrics (blocks 1..99): proposed blocks per validator
+   NGO A         24 blocks (last #96)
+   Partner bank  25 blocks (last #98)
+   NGO B         25 blocks (last #97)
+   Regulator     24 blocks (last #95)
+observed block period over blocks 69..99: 2.00 s (genesis: blockperiodseconds = 2)
+net_peerCount (NGO A node): 3
+perm_getNodesAllowlist: 4 enodes
+   enode://83a095f42049…@172.31.226.11:30303
+   enode://b42b2e6e1a8f…@172.31.226.12:30303
+   enode://47fda8059381…@172.31.226.13:30303
+   enode://a79ae5e65fb6…@172.31.226.14:30303
+eth_gasPrice: 0 wei; latest baseFeePerGas: 0
+
+=== 2. 20 transactions sent one after the other (createOrder, each waits for its receipt) ===
+  # 1 block 100   1528 ms  proposer NGO A (0x2189cfe0…)  0x4bcd16e69ce4d3adcfa17781885490c83e17d02c487323c9f2e54a43d1062333
+  # 2 block 101   1981 ms  proposer NGO B (0x48d71959…)  0xb11a24b3d4528e782b2803e4d8213019deb3bbacf552d8a3d82c98eff9984fee
+  # 3 block 102   1959 ms  proposer Partner bank (0xe573c800…)  0x456c4bdc96462ee5348f86ac1f317028af808ebd5429a0c940b015befa24055e
+  # 4 block 103   2042 ms  proposer Regulator (0xe6859c1f…)  0x84275fc6852e0bb5480bf46f12a57273042d54321054bc77a70434ee3f7604b4
+  # 5 block 104   1940 ms  proposer NGO A (0x2189cfe0…)  0xed013c82e6d18a21f2f83c65d0a57204df48d4cda604dbcf3491f8c981a3da13
+  # 6 block 105   1977 ms  proposer NGO B (0x48d71959…)  0xfc8376c12772ef7765c14d5e623d2d5713442b3f34f4d51fa6bc38a13a0c0040
+  # 7 block 106   2003 ms  proposer Partner bank (0xe573c800…)  0x999a72c2e229caa0e2750a689a9fcad7cb717d37ead04fab991daa4f5709ece0
+  # 8 block 107   2026 ms  proposer Regulator (0xe6859c1f…)  0x5c16904d2c2cbc6dde0254345212ea98ba9bda083316e57707640457f60d9080
+  # 9 block 108   2012 ms  proposer NGO A (0x2189cfe0…)  0x60b0e6681d348eeeb238958d3ffaa80e30201785e1983dd1daa2dfaf232e0c81
+  #10 block 109   2025 ms  proposer NGO B (0x48d71959…)  0x34814bb9e5bee5422f4cc465c82870d728baa74206c315f1a1ccecd1c6a88fcf
+  #11 block 110   1972 ms  proposer Partner bank (0xe573c800…)  0x46b2f1fb4663c6a730e651b3fb1248c169d072e339f0998482d8cde5562344d2
+  #12 block 111   1958 ms  proposer Regulator (0xe6859c1f…)  0xfad4e865ff6e5507394588d9fc372c41c5c776f198fdd54acf0fe282e7a42f69
+  #13 block 112   2069 ms  proposer NGO A (0x2189cfe0…)  0x011632065d5bb0c8fc62bf75370aa07a27d54dc19eaf46825230e36bfae97a5e
+  #14 block 113   1947 ms  proposer NGO B (0x48d71959…)  0x2b4d3983602d5f82e5a253b46512534dab4a49799d1290ed7691364cf974801d
+  #15 block 114   1959 ms  proposer Partner bank (0xe573c800…)  0xd7f896f34284911d1ced1afb8b43ce96b0b70b0912350ea5f63f54ee28054332
+  #16 block 115   1969 ms  proposer Regulator (0xe6859c1f…)  0x5e6d145afd3ff8ee769de99971d0aa1c7d5c48e1038710ef001315638370e246
+  #17 block 116   1981 ms  proposer NGO A (0x2189cfe0…)  0x84abc0565362106546c80a10e2c1fdc8ad55360f81b9b683c4c4f38ef87b00fc
+  #18 block 117   2069 ms  proposer NGO B (0x48d71959…)  0x5c21bb792214ad6010caa45ff0fa27c977d9b653c578c1c7dc66199e76860fa9
+  #19 block 118   1989 ms  proposer Partner bank (0xe573c800…)  0xad801b5df3e8eeb15f9c6b67a43ff62521ad47b163b1826bba1cd2407a75037e
+  #20 block 119   1985 ms  proposer Regulator (0xe6859c1f…)  0xeec78dcea6ce249f3d8eb68b13678db30889251f38952ea9f008b1745b2b8770
+  -> n=20  min 1528 | median 1981 | mean 1970 | p95 2069 | max 2069 ms; 20 blocks
+
+=== 3. Burst of 20 transactions sent back to back (explicit nonces), then all receipts awaited ===
+  sending 20 transactions took 806 ms; all 20 confirmed after 2153 ms
+  blocks used: #120: 20 tx
+  -> per-transaction confirmation (send -> receipt): n=20  min 1346 | median 1721 | mean 1727 | p95 2100 | max 2100 ms
+  -> 20 transactions committed in 2.2 s = 9.3 tx/s for this burst (not a max-throughput test)
+
+All 4 validators run in Docker on ONE machine: no real network latency between organisations.

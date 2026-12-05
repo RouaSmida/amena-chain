@@ -1,0 +1,111 @@
+AMENA - QBFT fault-tolerance test (2026-12-05 22:14:32 UTC)
+4 validators (NGO A, NGO B, Partner bank, Regulator), Besu 26.11.3 in Docker on one machine.
+QBFT quorum: 3 of 4 commit seals. Expected: 1 node down OK, 2 nodes down = no new blocks.
+
+=== Phase 0: all 4 validators running ===
+$ docker ps --filter name=amena- --format table {{.Names}}\t{{.Status}}
+NAMES             STATUS
+amena-ngo-b       Up 4 minutes (healthy)
+amena-ngo-a       Up 4 minutes (healthy)
+amena-bank        Up 4 minutes (healthy)
+amena-regulator   Up 4 minutes (healthy)
+$ MODE=status  npx hardhat run scripts/besu-probe.ts --network besu
+[22:14:36] head block #141 (produced 1s ago), NGO A peers: 3, validators: 4
+$ MODE=send N=3 TIMEOUT=30 npx hardhat run scripts/besu-probe.ts --network besu
+[22:14:41] tx 1/3 COMMITTED in block #144 after 1440 ms, proposer NGO A (0x2189cfe0…)  0x0dc3e5d9b4f407cde315fac61d475a440d564df92354e12261019f377876a111
+[22:14:43] tx 2/3 COMMITTED in block #145 after 2037 ms, proposer NGO B (0x48d71959…)  0xa2730ede03697d94bc5f4cc9f9f843c897bf441346f421cb3b3cffbb2fca703b
+[22:14:45] tx 3/3 COMMITTED in block #146 after 1967 ms, proposer Partner bank (0xe573c800…)  0x758337a6cc2a0fa57ebae4ec240f6364be6da4a196286c9dacd3188c89082a29
+=> 3/3 transactions committed
+
+=== Phase 1: stop 1 of 4 validators (NGO B) ===
+$ docker stop amena-ngo-b
+amena-ngo-b
+$ docker ps --filter name=amena- --format table {{.Names}}\t{{.Status}}
+NAMES             STATUS
+amena-ngo-a       Up 5 minutes (healthy)
+amena-bank        Up 5 minutes (healthy)
+amena-regulator   Up 5 minutes (healthy)
+$ MODE=watch SECONDS=10 npx hardhat run scripts/besu-probe.ts --network besu
+[22:14:53] head block #148 (age 4s) last proposer NGO A (0x2189cfe0…)
+[22:14:55] head block #149 (age 0s) last proposer Partner bank (0xe573c800…)
+[22:14:57] head block #150 (age 0s) last proposer Regulator (0xe6859c1f…)
+[22:14:59] head block #151 (age 0s) last proposer NGO A (0x2189cfe0…)
+[22:15:01] head block #151 (age 2s) last proposer NGO A (0x2189cfe0…)
+=> 3 new blocks in 10 s (#148 -> #151)
+$ MODE=send N=5 TIMEOUT=30 npx hardhat run scripts/besu-probe.ts --network besu
+[22:15:05] tx 1/5 COMMITTED in block #152 after 403 ms, proposer Partner bank (0xe573c800…)  0xf28017170b8e138653d54afc74409ba03eff0ee3a28014440dec8406b123e91e
+[22:15:07] tx 2/5 COMMITTED in block #153 after 1983 ms, proposer Regulator (0xe6859c1f…)  0xb656cd73adc2f7295a4a1f154dc8925cdc76790daef52185811df09fad44c142
+[22:15:09] tx 3/5 COMMITTED in block #154 after 2086 ms, proposer NGO A (0x2189cfe0…)  0x4caf1925340e73ab161b50a58ac8d974e230e302c3df9ad1f237c62b0a1229cf
+[22:15:15] tx 4/5 COMMITTED in block #155 after 5930 ms, proposer Partner bank (0xe573c800…)  0x60212537131bbb609be141dcf58ac0e7bb898c8c779df4dae8e2b86216320de7
+[22:15:17] tx 5/5 COMMITTED in block #156 after 1978 ms, proposer Regulator (0xe6859c1f…)  0xdadcfc9eff54fcb2692ea8ae98842c8ba5aa850b04116cb156c36d9a527029a1
+=> 5/5 transactions committed
+
+=== Phase 2: stop a 2nd validator (Regulator): only 2 of 4 left, below the quorum of 3 ===
+$ docker stop amena-regulator
+amena-regulator
+$ docker ps --filter name=amena- --format table {{.Names}}\t{{.Status}}
+NAMES         STATUS
+amena-ngo-a   Up 5 minutes (healthy)
+amena-bank    Up 5 minutes (healthy)
+$ MODE=watch SECONDS=16 npx hardhat run scripts/besu-probe.ts --network besu
+[22:15:25] head block #156 (age 8s) last proposer Regulator (0xe6859c1f…)
+[22:15:27] head block #156 (age 10s) last proposer Regulator (0xe6859c1f…)
+[22:15:29] head block #156 (age 13s) last proposer Regulator (0xe6859c1f…)
+[22:15:31] head block #156 (age 15s) last proposer Regulator (0xe6859c1f…)
+[22:15:33] head block #156 (age 17s) last proposer Regulator (0xe6859c1f…)
+[22:15:35] head block #156 (age 19s) last proposer Regulator (0xe6859c1f…)
+[22:15:37] head block #156 (age 21s) last proposer Regulator (0xe6859c1f…)
+[22:15:39] head block #156 (age 23s) last proposer Regulator (0xe6859c1f…)
+=> 0 new blocks in 16 s (#156 -> #156)
+$ MODE=send N=1 TIMEOUT=20 npx hardhat run scripts/besu-probe.ts --network besu
+[22:16:03] tx 1/1 NOT CONFIRMED after 20 s (still pending in the NGO A transaction pool)  0x5228cb92c56e4cdb354858aa0d9cec50cd92ce512c83cfa1372c99a33e220070
+=> 0/1 transactions committed
+$ MODE=status  npx hardhat run scripts/besu-probe.ts --network besu
+[22:16:06] head block #156 (produced 50s ago), NGO A peers: 1, validators: 4
+
+=== Phase 3: restart NGO B and Regulator ===
+$ docker start amena-ngo-b amena-regulator
+amena-ngo-b
+amena-regulator
+$ MODE=recover TIMEOUT=300 npx hardhat run scripts/besu-probe.ts --network besu
+[22:17:18] block production resumed: #156 -> #157 after 67.7 s (measured from the end of 'docker start'), proposer NGO A (0x2189cfe0…)
+[22:17:18] pending transaction 0x5228cb92c56e4cdb354858aa0d9cec50cd92ce512c83cfa1372c99a33e220070 COMMITTED in block #157 (status 1), proposer NGO A (0x2189cfe0…)
+$ docker ps --filter name=amena- --format table {{.Names}}\t{{.Status}}
+NAMES             STATUS
+amena-ngo-b       Up About a minute (healthy)
+amena-ngo-a       Up 7 minutes (healthy)
+amena-bank        Up 7 minutes (healthy)
+amena-regulator   Up About a minute (healthy)
+$ MODE=watch SECONDS=10 npx hardhat run scripts/besu-probe.ts --network besu
+[22:17:24] head block #160 (age 0s) last proposer Regulator (0xe6859c1f…)
+[22:17:26] head block #161 (age 0s) last proposer NGO A (0x2189cfe0…)
+[22:17:28] head block #162 (age 0s) last proposer NGO B (0x48d71959…)
+[22:17:30] head block #163 (age 0s) last proposer Partner bank (0xe573c800…)
+[22:17:32] head block #164 (age 0s) last proposer Regulator (0xe6859c1f…)
+=> 5 new blocks in 10 s (#159 -> #164)
+$ MODE=send N=3 TIMEOUT=30 npx hardhat run scripts/besu-probe.ts --network besu
+[22:17:36] tx 1/3 COMMITTED in block #166 after 363 ms, proposer NGO B (0x48d71959…)  0xeee3e22bb1e94a5ad4c3d12686804c49842adfbdee4c9222717904e39d4b11c2
+[22:17:38] tx 2/3 COMMITTED in block #167 after 1970 ms, proposer Partner bank (0xe573c800…)  0x8ce06783ee063a75ef0e394bd8ba01790d5c3baff08d2f3789dd330935c24ca9
+[22:17:40] tx 3/3 COMMITTED in block #168 after 1992 ms, proposer Regulator (0xe6859c1f…)  0x415e1d72585bca6eda2bff46ebf27c9a00ff5f68aa88679229c495bdc705d479
+=> 3/3 transactions committed
+$ MODE=status  npx hardhat run scripts/besu-probe.ts --network besu
+[22:17:43] head block #169 (produced 2s ago), NGO A peers: 3, validators: 4
+
+Done (2026-12-05 22:17:43 UTC).
+
+=== Evidence: amena-regulator log during the restart (docker logs amena-regulator, filtered) ===
+2026-12-05 22:16:11.573+0000 | main | INFO  | Besu | Starting Besu
+2026-12-05 22:16:18.264+0000 | main | INFO  | Runner | Ethereum main loop is up.
+2026-12-05 22:16:30.269+0000 | BftProcessorExecutor-QBFT-0 | INFO  | RoundTimer | Moved to round 2 which will expire in 16 seconds
+2026-12-05 22:16:46.270+0000 | BftProcessorExecutor-QBFT-0 | INFO  | RoundTimer | Moved to round 3 which will expire in 32 seconds
+2026-12-05 22:17:18.269+0000 | BftProcessorExecutor-QBFT-0 | INFO  | RoundTimer | Moved to round 4 which will expire in 64 seconds
+2026-12-05 22:17:18.468+0000 | EthScheduler-Workers-3 | INFO  | PersistBlockTask | Imported block #157 / 1 tx / 0 om / 243,124 (0.0%) gas / (0x112a6b4bb894c35e928b39f319af66be84b4812d33a1f0f1e9b80134e
+2026-12-05 22:17:20.081+0000 | EthScheduler-Workers-5 | INFO  | PersistBlockTask | Imported empty block #158 / 0 tx / 0 om / 0 (0.0%) gas / (0x9a9d6ec2bed203f38a5cd10d2435ca8489ed1b4077f953e737727bb80
+2026-12-05 22:17:22.017+0000 | EthScheduler-Workers-7 | INFO  | PersistBlockTask | Imported empty block #159 / 0 tx / 0 om / 0 (0.0%) gas / (0xcd98a4184190845f5d4d66cf88f7bac4145a2625fbe9f3ca4a7103dc7
+
+=== Evidence: amena-ngo-a log while 2 of 4 validators were down (round changes, filtered) ===
+2026-12-05 22:15:17.036+0000 | EthScheduler-Services-0 | INFO  | QbftBesuControllerBuilder | Imported block       #156 / 1 tx / 0 pending / 243,112 (0.0%) gas / (0x97573ed5c0283bb1a77674eea17a4eb2731f
+2026-12-05 22:15:31.000+0000 | BftProcessorExecutor-QBFT-0 | INFO  | RoundTimer | Moved to round 2 which will expire in 16 seconds
+2026-12-05 22:15:47.000+0000 | BftProcessorExecutor-QBFT-0 | INFO  | RoundTimer | Moved to round 3 which will expire in 32 seconds
+2026-12-05 22:16:18.998+0000 | BftProcessorExecutor-QBFT-0 | INFO  | RoundTimer | Moved to round 4 which will expire in 64 seconds
+2026-12-05 22:17:20.071+0000 | EthScheduler-Services-8 | INFO  | QbftBesuControllerBuilder | Imported empty block #158 / 0 tx / 0 pending / 0 (0.0%) gas / (0x9a9d6ec2bed203f38a5cd10d2435ca8489ed1b4077

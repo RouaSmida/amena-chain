@@ -3,7 +3,9 @@
 All figures below come from commands that were run on 5 Dec 2026 (UTC). The raw output of each one is in this folder.
 - **Machine:** Windows 11, Node v26.14.0, Hardhat 2.30.0, solc 0.8.28 (optimizer 200 runs, EVM `paris`).
 - **v1** = git tag `v1-before-audit`. **v2** = git tag `v2-after-audit` (see [../AUDIT.md](../AUDIT.md)).
-- **Network:** local Hardhat network only. **No Besu/QBFT network was run**, so no consensus performance is reported.
+- **Two environments, never mixed:**
+  - **Part A (sections 1–5): local Hardhat network.** Tests, security, gas, coverage. No consensus.
+  - **Part B (section 6): 4-validator Hyperledger Besu QBFT network** in Docker on the same laptop. Consensus, confirmation time and fault tolerance. Full details: [besu-kpis.md](besu-kpis.md).
 
 ## Summary
 
@@ -20,6 +22,20 @@ All figures below come from commands that were run on 5 Dec 2026 (UTC). The raw 
 | Code coverage (v2, full suite) | — | statements 100 %, branches 97.5 %, functions 100 %, lines 100 % | [coverage-v2.txt](coverage-v2.txt) |
 | Local confirmation time, **Hardhat automine**, JSON-RPC to local node (200 tx) | — | median 13.7 ms, mean 14.6 ms, p95 21.6 ms (min 7.5, max 31.9) | [measure-v2-localhost.txt](measure-v2-localhost.txt) |
 | Local confirmation time, **Hardhat automine**, in-process network (200 tx) | — | median 1.1 ms, mean 1.2 ms, p95 2.3 ms (min 0.7, max 5.2) | [measure-v2.txt](measure-v2.txt) |
+
+**Part B: Besu QBFT network (v2 contracts, 4 validators on one laptop)**
+
+| KPI | Value (v2) | Source |
+|---|---|---|
+| Validators (`qbft_getValidatorsByBlockNumber`) | 4: NGO A, NGO B, partner bank, regulator | [besu-measure.txt](besu-measure.txt) |
+| Observed block period | 2.00 s | same |
+| Confirmation time, demo scenario (10 tx) | median 1,974 ms, mean 1,861 ms (min 673, max 2,074) | [demo-besu-output.txt](demo-besu-output.txt) |
+| Confirmation time, 20 tx sent one after the other | median 1,981 ms, mean 1,970 ms, p95 2,069 ms (min 1,528) | [besu-measure.txt](besu-measure.txt) |
+| Burst of 20 tx | all in 1 block, all confirmed after 2,153 ms; per tx median 1,721 ms, mean 1,727 ms | same |
+| Gas, full 2,500 TND scenario on Besu | 955,337 (identical to Hardhat) | [demo-besu-output.txt](demo-besu-output.txt) |
+| 1 of 4 validators stopped | blocks continue; 5/5 tx committed | [besu-fault-tolerance.txt](besu-fault-tolerance.txt) |
+| 2 of 4 validators stopped | block production stops; tx stays pending | same |
+| Both restarted | blocks resume after 67.7 s; pending tx committed | same |
 
 ## 1. Test pass rate
 
@@ -124,7 +140,18 @@ This is the wall-clock time from sending a transaction to receiving its receipt,
 
 The demo run itself (10 successful transactions) measured min 8.9 ms, mean 15.1 ms and max 20.7 ms ([demo-output.txt](demo-output.txt)).
 
-**This is not a measure of blockchain performance.** Hardhat mines each transaction immediately in a single process, with no network, no validators and no consensus. On the target Besu network, a transaction is final once a QBFT block is committed by 3 of the 4 validators. Its latency depends on the configured block period and on the network, and it was **not measured**, because no Besu network was built in this submission.
+**This is not a measure of blockchain performance.** Hardhat mines each transaction immediately in a single process, with no network, no validators and no consensus. On the target Besu network, a transaction is final once a QBFT block is committed by 3 of the 4 validators. Its latency depends on the configured block period and on the network, and it was measured on the local Besu QBFT network: see section 6.
+
+## 6. Besu QBFT network (Part B)
+
+Summary only; the full tables, commands and explanations are in [besu-kpis.md](besu-kpis.md).
+- **Consensus confirmed from the nodes:** 4 validators, the same set from block 1. Proposer counts over blocks 1–99 were 24 / 25 / 25 / 24. Block period 2.00 s, gas price 0. Exactly the 4 validator enodes are allowlisted.
+- **Confirmation time:** about 2 s, the block period. Sent one after the other, the median was 1,981 ms over 20 transactions; the demo median was 1,974 ms over 10 transactions.
+- **Fault tolerance:**
+  - with 1 of 4 validators stopped, transactions still committed; the slowest took 5,930 ms, because of one round change;
+  - with 2 of 4 stopped, there were no new blocks;
+  - after restarting both, blocks resumed after 67.7 s. Most of that delay was the QBFT round-change backoff, not the node restart, which took about 6.7 s.
+- **Limits:** all 4 nodes run on one laptop; only crash faults were tested; samples are small.
 
 ## Known gaps
 
@@ -134,5 +161,5 @@ The demo run itself (10 successful transactions) measured min 8.9 ms, mean 15.1 
   - `AmenaProcurement.sol:184`: dispute when no receipt is pending;
   - `AmenaProcurement.sol:233`: invoice rejection when no invoice is pending.
   The second-receipt case (formerly line 159) is now covered.
-- **Not measured:** Besu/QBFT latency, throughput and fault tolerance; behaviour under load; gas on Besu (expected to be identical, since the EVM bytecode is the same, but not verified).
+- **Not measured:** maximum throughput and behaviour under load; latency between organisations on separate machines (the Besu network runs on one laptop); a Byzantine (dishonest) validator. Gas on Besu **was** checked: 955,337 for the full scenario, identical to Hardhat.
 - **Cross-check of the audit with ChatGPT, Gemini and Copilot** is still to be filled in by the team in [../AUDIT.md](../AUDIT.md).

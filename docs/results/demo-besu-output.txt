@@ -1,0 +1,121 @@
+# Commands: ./besu/start.sh ; npx hardhat run scripts/deploy.ts --network besu ; npx hardhat run scripts/demo.ts --network besu
+# Network: 4-validator Hyperledger Besu 26.11.3 QBFT network in Docker on one Windows 11 laptop (block period 2 s, gas price 0).
+# Contracts: v2 (tag v2-after-audit), unchanged. Run on 2026-12-05 22:12 UTC, node v26.14.0, hardhat 2.30.0
+
+================================================================================
+ AMENA - every dinar, traced
+ Demo: pay a supplier only after verified delivery (2,500 TND food parcels)
+ Network: besu (chainId 2026) - 4-validator Hyperledger Besu QBFT network (NGO A, NGO B, bank, regulator)
+================================================================================
+Using deployment from deployments\besu.json (2026-12-05T22:12:05.342Z)
+
+Order value 2500.0 TND > controller threshold 1000.0 TND -> controller co-signature required.
+
+[ 1] NGO A finance officer (0x3C44Cd…)
+     action : createOrder(campaign, allocation, supplier, rep, 2500.0 TND, itemsHash)
+     tx     : 0x3fca64e137c097cc6c4d53a4f0e9876170d8b21f5a6049e8544f73b0563222b3  (block 71)
+     block  : proposed by validator Regulator (0xe6859c1f…)
+     gas    : 260224   confirmation: 672.7 ms (Besu QBFT)
+     result : SUCCESS - OrderIssued(1, 0x73478e3d8e, 0xd6bf282f27, 0x9965507D1a, 2500000)
+
+[ 2] Supplier (0x996550…)
+     action : acceptOrder(#1)
+     tx     : 0x60b1d0ef18861f7ede9541f7a2c34e6fe9b8a39f60226b7c512ee2e45a6dbdca  (block 72)
+     block  : proposed by validator NGO A (0x2189cfe0…)
+     gas    : 37984   confirmation: 1975.5 ms (Besu QBFT)
+     result : SUCCESS - OrderAccepted(1)
+
+[ 3] Supplier (0x996550…)
+     action : submitDeliveryReceipt(#1, receiptHash)
+     tx     : 0x0753b7639cbca3e644a2c9643f7d4ec019b68a1b6fbd75ffd40131e035bd1635  (block 73)
+     block  : proposed by validator NGO B (0x48d71959…)
+     gas    : 80182   confirmation: 2053.5 ms (Besu QBFT)
+     result : SUCCESS - DeliveryReceiptSubmitted(1, 0x42abb45d81)
+
+[ 4] NGO A finance officer (0x3C44Cd…)
+     action : requestPayment(#1)  <-- BEFORE the representative co-signed
+     tx     : 0x44c251ff2b2256161992e3a6d9bdfaa17caf24fc6b6e0421607fcc24e85145a4  (block 74)
+     block  : proposed by validator Partner bank (0xe573c800…)
+     gas    : 32667   confirmation: 2026.6 ms (Besu QBFT)
+     result : REJECTED by the contract - revert OrderNotPayable(1); status 0 (no state change)
+
+[ 5] Beneficiary representative (0x976EA7…)
+     action : confirmDelivery(#1)  - co-signs the receipt
+     tx     : 0x57549992d59d5a03e2b8501c6e977c2c3da60359f7aaa053809d728dd55394c3  (block 75)
+     block  : proposed by validator Regulator (0xe6859c1f…)
+     gas    : 43411   confirmation: 1991.4 ms (Besu QBFT)
+     result : SUCCESS - DeliveryConfirmed(1, 0x976EA74026)
+
+[ 6] Supplier (0x996550…)
+     action : submitInvoice(#1, invoiceHash)
+     tx     : 0xb375444a503e01afdc2231c27ab8c4351891aa4f7d717ffc3252f251ed7cf30a  (block 76)
+     block  : proposed by validator NGO A (0x2189cfe0…)
+     gas    : 61137   confirmation: 1941.7 ms (Besu QBFT)
+     result : SUCCESS - InvoiceSubmitted(1, 0xbc0a2bd31b)
+
+[ 7] NGO A finance officer (0x3C44Cd…)
+     action : verifyInvoice(#1)
+     tx     : 0x9839297a8b92194ce94b2ded682a58bec243d937e43e6bcde28b7e8dbcea61d4  (block 77)
+     block  : proposed by validator NGO B (0x48d71959…)
+     gas    : 36166   confirmation: 1941.7 ms (Besu QBFT)
+     result : SUCCESS - InvoiceVerified(1, 0x3C44CdDdB6)
+
+[ 8] NGO A finance officer (0x3C44Cd…)
+     action : requestPayment(#1)
+     tx     : 0x1eb37f3816d4781d85026fc7a0fdf758cb26bf94e9d5c75814781469680a13fc  (block 78)
+     block  : proposed by validator Partner bank (0xe573c800…)
+     gas    : 247132   confirmation: 2053.9 ms (Besu QBFT)
+     result : SUCCESS - PaymentRequested(1, 1, 0x9965507D1a, 2500000, 0x3C44CdDdB6)
+
+[ 9] NGO A treasurer (0x90F79b…)
+     action : approveAsTreasurer(#1)
+     tx     : 0x4af296982892d29f3513ab2238f69bbd00bbdf47565aa93b3c689ef097bec36e  (block 79)
+     block  : proposed by validator Regulator (0xe6859c1f…)
+     gas    : 60371   confirmation: 1929.2 ms (Besu QBFT)
+     result : SUCCESS - PaymentApproved(1, 0x90F79bf6EB, TREASURER_ROLE)
+
+[10] Independent controller (0x15d34A…)
+     action : approveAsController(#1)
+     tx     : 0xc881d459acf0e95843561bd1c2e6a5c558cec0763fdd4ed2517331120ea234e9  (block 80)
+     block  : proposed by validator NGO A (0x2189cfe0…)
+     gas    : 64817   confirmation: 2074.3 ms (Besu QBFT)
+     result : SUCCESS - PaymentApproved(1, 0x15d34AAf54, CONTROLLER_ROLE); PaymentFullyApproved(1)
+
+     ... the partner bank makes the real TND transfer in its own system (off-chain) ...
+
+[11] Partner bank (0x709979…)
+     action : settlePayment(#1, bankReferenceHash)
+     tx     : 0x782f348211b0090ba82ce2d3c1a07fb93eae371b6558bf250266ba9816e2d1aa  (block 81)
+     block  : proposed by validator NGO B (0x48d71959…)
+     gas    : 63913   confirmation: 1972.1 ms (Besu QBFT)
+     result : SUCCESS - PaymentSettled(1, 0xeac8f15481)
+
+--------------------------------------------------------------------------------
+ Final state (read from the ledger)
+--------------------------------------------------------------------------------
+ Order   #1: status Delivered, receipt Verified, invoice Verified, amount 2500.0 TND
+ Payment #1: status Settled, amount 2500.0 TND, needsController true
+   requested by 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC, treasurer 0x90F79bf6EB2c4f870365E785982E1f101E93b906, controller 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65
+   bank reference hash 0xeac8f154810a10b973fca1b8796d6fcc4f68546dda062f5e941b7bb57d0ddf3b
+
+--------------------------------------------------------------------------------
+ Summary
+--------------------------------------------------------------------------------
+ Successful transactions (order -> settlement): 10
+ Rejected attempts mined with status 0:          1
+ Gas used by the successful transactions:        955337
+ Confirmation time, Besu QBFT (ms):              min 672.7, median 1973.8, mean 1860.6, max 2074.3 (n=10)
+ NOTE: 4 validators in Docker on ONE machine (no real network latency); QBFT block period 2 s.
+
+ step | actor                      | gas     | ms      | block | result   | proposer                    | tx hash
+    1 | NGO A finance officer      |  260224 |   672.7 |    71 | success  | Regulator (0xe6859c1f…)     | 0x3fca64e137c097cc6c4d53a4f0e9876170d8b21f5a6049e8544f73b0563222b3
+    2 | Supplier                   |   37984 |  1975.5 |    72 | success  | NGO A (0x2189cfe0…)         | 0x60b1d0ef18861f7ede9541f7a2c34e6fe9b8a39f60226b7c512ee2e45a6dbdca
+    3 | Supplier                   |   80182 |  2053.5 |    73 | success  | NGO B (0x48d71959…)         | 0x0753b7639cbca3e644a2c9643f7d4ec019b68a1b6fbd75ffd40131e035bd1635
+    4 | NGO A finance officer      |   32667 |  2026.6 |    74 | REJECTED | Partner bank (0xe573c800…)  | 0x44c251ff2b2256161992e3a6d9bdfaa17caf24fc6b6e0421607fcc24e85145a4
+    5 | Beneficiary representative |   43411 |  1991.4 |    75 | success  | Regulator (0xe6859c1f…)     | 0x57549992d59d5a03e2b8501c6e977c2c3da60359f7aaa053809d728dd55394c3
+    6 | Supplier                   |   61137 |  1941.7 |    76 | success  | NGO A (0x2189cfe0…)         | 0xb375444a503e01afdc2231c27ab8c4351891aa4f7d717ffc3252f251ed7cf30a
+    7 | NGO A finance officer      |   36166 |  1941.7 |    77 | success  | NGO B (0x48d71959…)         | 0x9839297a8b92194ce94b2ded682a58bec243d937e43e6bcde28b7e8dbcea61d4
+    8 | NGO A finance officer      |  247132 |  2053.9 |    78 | success  | Partner bank (0xe573c800…)  | 0x1eb37f3816d4781d85026fc7a0fdf758cb26bf94e9d5c75814781469680a13fc
+    9 | NGO A treasurer            |   60371 |  1929.2 |    79 | success  | Regulator (0xe6859c1f…)     | 0x4af296982892d29f3513ab2238f69bbd00bbdf47565aa93b3c689ef097bec36e
+   10 | Independent controller     |   64817 |  2074.3 |    80 | success  | NGO A (0x2189cfe0…)         | 0xc881d459acf0e95843561bd1c2e6a5c558cec0763fdd4ed2517331120ea234e9
+   11 | Partner bank               |   63913 |  1972.1 |    81 | success  | NGO B (0x48d71959…)         | 0x782f348211b0090ba82ce2d3c1a07fb93eae371b6558bf250266ba9816e2d1aa
