@@ -16,15 +16,16 @@
 
 **Target vs prototype.** These are kept apart everywhere in this document and in the report:
 
-| | **Target design** (what we propose) | **Prototype** (what we built and tested) |
-|---|---|---|
-| Network | Hyperledger Besu, permissioned | Local Hardhat network (in-process EVM) |
-| Consensus | QBFT, 4 validators (NGO A, NGO B, bank, regulator), tolerates 1 dishonest validator | Hardhat automine (1 tx = 1 block, no real consensus) |
-| Contracts | Campaign, Donation, Procurement, Payment, Audit | **AmenaRoles, AmenaProcurement, AmenaPayments** (one scenario) |
-| Identity and permissioning | Each organization issues its users' identities; Besu node and account allowlists | Roles inside the contracts only |
-| Gas | Free (`min-gas-price=0`), gas used only as a cost metric | Hardhat default; gas used only as a cost metric |
+| | **Target design** (what we propose) | **Prototype A: Hardhat** (tests, audit, gas) | **Prototype B: Besu QBFT** (federated deployment) |
+|---|---|---|---|
+| Network | Hyperledger Besu, permissioned, **one node per organization on its own servers** | Local Hardhat network (in-process EVM) | **4 Besu 26.11.3 nodes in Docker on one machine** (`besu/`) |
+| Consensus | QBFT, 4 validators (NGO A, NGO B, bank, regulator), tolerates 1 dishonest validator | Hardhat automine (1 tx = 1 block, no real consensus) | **Real QBFT**, 4 validators (NGO A, NGO B, bank, regulator), block period 2 s, quorum 3 of 4 |
+| Contracts | Campaign, Donation, Procurement, Payment, Audit | **AmenaRoles, AmenaProcurement, AmenaPayments** (one scenario) | the same 3 contracts, same bytecode |
+| Identity and permissioning | Each organization issues its users' identities; Besu node and account allowlists | Roles inside the contracts only | Roles inside the contracts + **node allowlist** of the 4 validator enodes (no account allowlist) |
+| Gas | Free (`min-gas-price=0`), gas used only as a cost metric | Hardhat default; gas used only as a cost metric | Free (`min-gas-price=0`, base fee 0) |
+| Keys | Each organization's HSM / key vault | Hardhat test accounts | Node keys generated locally by `besu/start.sh` (not committed); Hardhat test accounts for users |
 
-The Solidity contracts are the same in both columns: the bytecode tested on Hardhat can be deployed to Besu over JSON-RPC without changes. A Besu network is **not** built in this submission. It is described as the target only.
+The Solidity contracts are the same in all columns: the bytecode tested on Hardhat was deployed to Besu over JSON-RPC **without changes**. Prototype B is a real 4-validator QBFT network, but it runs **on one laptop**: it shows consensus, finality and fault tolerance, not the network latency between organisations. Hardhat figures and Besu figures are always reported separately ([kpis.md](results/kpis.md), [besu-kpis.md](results/besu-kpis.md)). How to run it: [BESU.md](BESU.md).
 
 ### Changes since Part 2 (to explain in the report)
 
@@ -411,7 +412,14 @@ This follows the three types of blockchain in Chapter 2, Part 2 §4, and the use
 - It is a local EVM that runs the **same Solidity bytecode** as Besu, so the prototype contracts are the target contracts.
 - It includes the test tools we need (ethers + Mocha/Chai), `solidity-coverage`, and a gas reporter. These give us the measurable KPIs.
 - It runs in seconds with no infrastructure, which suits a 4-person team with one day to build.
-- **Limitation, stated in the report:** Hardhat has no real consensus and mines instantly. **Latency and throughput on Hardhat do not describe Besu/QBFT**, and we will not report Besu performance figures, because no Besu network is built in this submission.
+- **Limitation, stated in the report:** Hardhat has no real consensus and mines instantly. **Latency and throughput on Hardhat do not describe Besu/QBFT.** Consensus figures come only from the Besu network (§6.4).
+
+### 6.4 Why a local Besu QBFT network as well (added 6 Dec 2026)
+
+- Hardhat alone cannot show the property that justifies a federated design: **no single organisation produces the blocks**, and the ledger keeps working when one member is down.
+- `besu/` runs **4 Besu validators** (NGO A, NGO B, partner bank, regulator) with QBFT in Docker. Genesis and node keys are generated with `besu operator generate-blockchain-config`; only the 4 validator enodes are allowlisted; gas price is 0; JSON-RPC is exposed on NGO A only (`127.0.0.1:8545`).
+- The **same contracts** are deployed with the same `deploy.ts` and `demo.ts` (`--network besu`). Measured on this network: confirmation time, proposer rotation, validators, and fault tolerance (1 of 4 stopped → still commits; 2 of 4 stopped → blocks stop; restart → recovers). Results: [results/besu-kpis.md](results/besu-kpis.md).
+- **Limits:** all 4 nodes are on one machine (no inter-site latency); only crash faults were tested, not a Byzantine validator; small samples.
 
 ---
 
@@ -440,16 +448,26 @@ amena-chain/
 │   └── hardening.test.ts     # v2 audit fixes, exact errors
 ├── scripts/
 │   ├── deploy.ts             # deploy + grant demo roles
-│   ├── demo.ts               # runs the §5 scenario step by step (live demo)
-│   └── measure.ts            # KPI measurement: gas per step, tx count, local timing
+│   ├── demo.ts               # runs the §5 scenario step by step (live demo; Hardhat or Besu)
+│   ├── measure.ts            # KPI measurement on Hardhat: gas per step, tx count, local timing
+│   ├── besu-measure.ts       # Besu: validators, block period, confirmation time (20 seq. + burst of 20)
+│   ├── besu-probe.ts         # Besu: status / watch / send / recover, used by besu/fault-test.sh
+│   └── lib/chain.ts          # receipt polling, validator labels, proposer of a block
+├── besu/
+│   ├── qbftConfigFile.json   # QBFT genesis input (chainId 2026, 2 s blocks, prefunded demo accounts)
+│   ├── config.toml           # shared node settings (gas price 0, no discovery, node allowlist)
+│   ├── docker-compose.yml    # 4 validators; RPC on NGO A only (127.0.0.1:8545)
+│   ├── start.sh / stop.sh    # generate keys + genesis, start / stop the network (Git Bash)
+│   ├── fault-test.sh         # stop 1, then 2 validators, restart; logs to docs/results/
+│   └── generated/            # keys, genesis, allowlist (created by start.sh, NOT committed)
 └── docs/
     ├── ARCHITECTURE.md       # this file
+    ├── BESU.md               # how to run the federated Besu QBFT network
     ├── AUDIT.md              # security review of v1, fixes in v2
-    ├── results/              # raw outputs: tests-v1/v2, demo output, gas report, kpis.md
+    ├── results/              # raw outputs: tests-v1/v2, demo (Hardhat + Besu), gas report, kpis.md, besu-kpis.md
     ├── assignment.txt        # assignment text (3 phases, deliverables)
     ├── Part1_Blockchain_Project_Revised_Ideation.pdf
     ├── Part2_Project_Definition.pdf
-    ├── course/               # course chapters + project brief (PDFs)
     └── report/               # AMENA_Report.docx + AMENA_Report.pdf
 ```
 
@@ -467,6 +485,7 @@ amena-chain/
 | 5 | Measure KPIs: gas per function, gas per full flow, line and branch coverage, rules covered by tests, tx count per payment | Ghaith (Claude runs the tools) | Raw output in `docs/results/` |
 | 6 | README (setup, test, demo) + TEAM.md | Claude + Roua | A teammate follows the README successfully |
 | 7 | Report (Word): Phase 1 design (§1–2, §6.1), Phase 2 framework study + implementation (§3–5, §6.2–6.3, changes since Part 2), Phase 3 KPIs + results + limitations; export to PDF | Roua (Claude drafts) | `.docx` + `.pdf` in `docs/report/` |
+| 7b | ~~Federated deployment: 4-validator Besu QBFT network in Docker, same contracts deployed, Besu KPIs and fault test~~ | Claude (Koussay re-runs) | Done 6 Dec: `docs/results/besu-kpis.md` |
 | 8 | Push to GitHub (`RouaSmida/amena-chain`), final consistency check across code, README and report | Roua | Tag `v1.0-submission` |
 
 **Proposed KPIs (Phase 3).** Only measured values will be reported:
@@ -474,7 +493,8 @@ amena-chain/
 - **Coverage:** line and branch coverage of the 3 contracts (`solidity-coverage`).
 - **Cost:** gas per function, and per full flow at or below 1,000 TND vs above 1,000 TND. On Besu this is the computing cost, not money.
 - **Process:** on-chain transactions from order to settlement. As designed in §3: 10 above 1,000 TND, 9 at or below. To be confirmed by the scenario test.
-- **Not measured:** latency and throughput on Besu/QBFT (no Besu network built). Stated as future work.
+- **Consensus (Besu QBFT, local 4-node network):** confirmation time (average and median), validators and proposer rotation, block period, fault tolerance (1 and 2 validators stopped, recovery time).
+- **Not measured:** latency between organisations on separate sites, maximum throughput, behaviour under a Byzantine (dishonest) validator. Stated as future work.
 
 **Known limitations.**
 - The blockchain proves who *claimed* what and when. It does not by itself prove that the goods were delivered. AMENA reduces this risk with independent confirmations (supplier receipt + designated beneficiary representative, controller decision on disputes, bank settlement, auditor sampling), as in Part 1 §10. It does not remove the risk.

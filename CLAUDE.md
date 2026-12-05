@@ -8,7 +8,7 @@ The reference design is **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 1. **Run every command yourself** (compile, test, coverage, gas report, demo). Never ask a team member to run something just so you can report its result.
 2. **Never invent test results, numbers or measurements.** Every figure in the README, report or slides must come from a command that was actually run, and its raw output must be saved in `docs/results/`. If something was not measured, write "not measured".
 3. **Keep code, README and report consistent with docs/ARCHITECTURE.md.** If a design change is needed, update ARCHITECTURE.md first, then the code, then the README and report.
-4. Always keep **target design** (Besu/QBFT) separate from the **local prototype** (Hardhat). Do not present Hardhat timings as Besu performance.
+4. Always keep **target design** (Besu/QBFT, multi-site) separate from the **prototype** (Hardhat + local 4-node Besu). Do not present Hardhat timings as Besu performance, nor local Besu timings as multi-site performance.
 
 ## Project
 - AMENA (formerly "Transparent Charity Donations" in Parts 1 and 2) is a federated blockchain that traces charity donations in Tunisia, from the donor's payment to the goods delivered to beneficiaries.
@@ -29,7 +29,9 @@ The reference design is **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
   - App users: donors, suppliers, beneficiary representatives.
 - **Type:** federated / consortium, permissioned.
 - **Target network:** Hyperledger Besu with QBFT consensus. Nodes are run by the NGOs, the bank and the regulator.
-- **Prototype:** Solidity on a local Hardhat network. The same contracts run on Besu.
+- **Prototype:** Solidity, in two environments:
+  - **Hardhat:** tests, coverage, gas, audit.
+  - **Besu QBFT network (added 6 Dec 2026):** 4 validators (NGO A, NGO B, partner bank, regulator), `hyperledger/besu:26.11.3` in Docker on one machine (`besu/`), with the same contracts unchanged. Settings: block period 2 s, gas price 0, node allowlist, RPC on NGO A only (`127.0.0.1:8545`). Hardhat network name: `besu`. See docs/BESU.md; measured values are in docs/results/besu-kpis.md.
 - **Smart contracts (design):** Campaign, Donation, Procurement, Payment, Audit.
 - **Implemented scenario:** "pay a supplier only after verified delivery".
   1. `AmenaRoles`: role management for NGO finance officer, treasurer, bank, controller, supplier, beneficiary representative, auditor and admin.
@@ -54,7 +56,7 @@ The reference design is **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 - The bank approves and suspends suppliers (it is the admin of `SUPPLIER_ROLE`).
 - In the prototype, one deployer account holds the admin role. In the target design, governance holds it.
 - A rejected payment frees the order for a new request.
-- **No Besu Docker network** in this submission. Never report Besu latency or throughput.
+- ~~No Besu Docker network~~ (superseded on 6 Dec 2026: see the Besu QBFT network above). Report only Besu figures that were measured on that network. Always say it runs on one machine, and never present it as multi-site performance or as maximum throughput.
 - **Report format:** Word (`docs/report/AMENA_Report.docx`), exported to PDF.
 - **Keep Node 26.** Only raise it if Hardhat actually fails because of it.
 
@@ -62,7 +64,7 @@ The reference design is **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 - Amounts are in millimes (`uint256`; 1 TND = 1,000 millimes). The controller threshold is `1_000_000`.
 - Document references are `bytes32` SHA-256 hashes.
 - Use custom errors, emit an event on every state change, and write at least one negative test per business rule.
-- Course material (PDFs) goes in `docs/course/`.
+- Course material (PDFs) is not kept in the repository (`docs/course/` was removed on 6 Dec 2026).
 - Part 1 and Part 2 submissions are in `docs/`.
 - The assignment text is in `docs/assignment.txt`.
 - The report goes in `docs/report/`.

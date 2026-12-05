@@ -60,17 +60,18 @@ flowchart LR
 
 Dependencies go one way only: `AmenaPayments → AmenaProcurement → AmenaRoles`. All cross-contract calls are `view` calls. Functions, events, state machines and the sequence diagram are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Design target vs prototype
+## Architecture: target design and two working environments
 
-| | **Target design** (proposed) | **Prototype** (built and tested here) |
-|---|---|---|
-| Network | **Hyperledger Besu**, permissioned consortium | Local **Hardhat** network |
-| Consensus | **QBFT**, 4 validators (NGO A, NGO B, partner bank, regulator); tolerates 1 dishonest validator, immediate finality | Hardhat automine (1 transaction = 1 block, no consensus) |
-| Contracts | Campaign, Donation, Procurement, Payment, Audit | `AmenaRoles`, `AmenaProcurement`, `AmenaPayments` (one scenario) |
-| Identity | Each organization issues its users' identities; Besu node and account allowlists | Roles in `AmenaRoles`; Hardhat test accounts |
-| Fees | none (`min-gas-price=0`) | gas used only as a cost metric |
+| | **Target design** (proposed) | **Hardhat** (tests and audit) | **Besu QBFT** (federated deployment) |
+|---|---|---|---|
+| Purpose | production consortium | unit, scenario and security tests, coverage, gas, audit v1 → v2 | run the same contracts on a real 4-validator network; consensus and fault-tolerance KPIs |
+| Network | **Hyperledger Besu**, one node per organisation on its own servers | local **Hardhat** network | **4 Besu 26.11.3 nodes in Docker on one laptop** ([`besu/`](besu/)) |
+| Consensus | **QBFT**, 4 validators (NGO A, NGO B, partner bank, regulator); tolerates 1 faulty validator, immediate finality | automine: 1 transaction = 1 block, no consensus | **real QBFT**, the same 4 validators, 2 s blocks, quorum 3 of 4 |
+| Contracts | Campaign, Donation, Procurement, Payment, Audit | `AmenaRoles`, `AmenaProcurement`, `AmenaPayments` (one scenario) | the same 3 contracts, **same bytecode** |
+| Identity | each organisation issues its users' identities; node and account allowlists | roles in `AmenaRoles`; Hardhat test accounts | roles in `AmenaRoles` + node allowlist of the 4 validators |
+| Fees | none (`min-gas-price=0`) | gas used only as a cost metric | gas price 0, base fee 0 |
 
-The Solidity code is the same in both columns: it is compiled for EVM `paris`, so it can be deployed to Besu as is. **No Besu network was built in this submission**, so no Besu performance figures are reported. The reasons for a federated network, for Besu/QBFT rather than Fabric, Hedera or Ethereum, and for using Hardhat for the prototype are in [ARCHITECTURE.md §6](docs/ARCHITECTURE.md).
+The Solidity code is the same everywhere. It is compiled for EVM `paris` and was deployed to Besu **without changes**. Hardhat figures and Besu figures are always reported separately. The reasons for a federated network, for Besu/QBFT rather than Fabric, Hedera or Ethereum, and for the two environments are in [ARCHITECTURE.md §6](docs/ARCHITECTURE.md).
 
 ## Tech stack
 
@@ -86,13 +87,15 @@ All versions are pinned in [package.json](package.json).
 amena-chain/
 ├── contracts/            AmenaRoleIds.sol, AmenaRoles.sol, AmenaProcurement.sol, AmenaPayments.sol
 ├── test/                 fixtures.ts + unit, scenario, security (33 attacks) and hardening tests
-├── scripts/              deploy.ts, demo.ts, measure.ts
+├── scripts/              deploy.ts, demo.ts, measure.ts (Hardhat + Besu), besu-measure.ts, besu-probe.ts, lib/
+├── besu/                 4-validator QBFT network: genesis config, docker-compose, start/stop/fault-test scripts
 ├── docs/
 │   ├── ARCHITECTURE.md   reference design (participants, assets, contracts, diagrams, justifications)
+│   ├── BESU.md           how to run the federated Besu network, troubleshooting
 │   ├── AUDIT.md          security audit of v1 and fixes in v2
-│   ├── results/          raw outputs: tests v1/v2, security v1/v2, gas, coverage, demo, kpis.md
-│   ├── Part1_*.pdf, Part2_*.pdf, assignment.txt, course/
-├── hardhat.config.ts     Solidity version and gas reporter settings
+│   ├── results/          raw outputs: tests, security, gas, coverage, demo (Hardhat + Besu), kpis.md, besu-kpis.md
+│   ├── Part1_*.pdf, Part2_*.pdf, assignment.txt
+├── hardhat.config.ts     Solidity version, gas reporter, "besu" network
 ├── CLAUDE.md, TEAM.md, README.md
 ```
 
@@ -137,9 +140,36 @@ npx hardhat run scripts/measure.ts                      # in-process network
 npx hardhat run scripts/measure.ts --network localhost  # through the local node
 ```
 
+## Federated deployment (Besu QBFT)
+
+The same contracts also run on a **real 4-validator Hyperledger Besu network with QBFT consensus**. Each node stands for one consortium member: NGO A, NGO B, partner bank and regulator. All 4 nodes run in Docker on one machine. You need Docker Desktop and Git Bash; the full guide and troubleshooting are in [docs/BESU.md](docs/BESU.md).
+
+```bash
+./besu/start.sh                                          # generate keys + QBFT genesis, start 4 validators
+npx hardhat run scripts/deploy.ts       --network besu   # same deploy script, same contracts
+npx hardhat run scripts/demo.ts         --network besu   # scenario: block + proposing validator per tx
+npx hardhat run scripts/besu-measure.ts --network besu   # validators, block period, confirmation time
+./besu/fault-test.sh                                     # stop 1, then 2 validators, restart
+./besu/stop.sh                                           # stop (--reset also deletes the generated keys)
+```
+
+**Measured on 5 Dec 2026** ([docs/results/besu-kpis.md](docs/results/besu-kpis.md)):
+- **Validators and rotation:** 4 validators, confirmed by `qbft_getValidatorsByBlockNumber`. Blocks are proposed in turn by all four.
+- **Block period:** 2.00 s.
+- **Confirmation time:** median **1,981 ms** (20 sequential transactions) and 1,974 ms (demo).
+- **Gas:** the full scenario uses 955,337 gas, identical to Hardhat.
+- **Fault tolerance:**
+  - **1 of 4 validators stopped:** blocks and transactions continue;
+  - **2 of 4 stopped:** no new blocks (quorum lost);
+  - **both restarted:** blocks resume after 67.7 s, and the pending transaction commits.
+
+Limits: the 4 nodes share one laptop (no inter-site latency), only crash faults were tested, and the samples are small.
+
 ## Key results
 
-From [docs/results/kpis.md](docs/results/kpis.md). Every value comes from a command that was actually run; the raw output is in `docs/results/`.
+From [docs/results/kpis.md](docs/results/kpis.md) and [docs/results/besu-kpis.md](docs/results/besu-kpis.md). Every value comes from a command that was actually run; the raw output is in `docs/results/`.
+
+**Hardhat (tests and audit)**
 
 | KPI | v1 (before audit) | v2 (after audit) |
 |---|---|---|
@@ -151,6 +181,18 @@ From [docs/results/kpis.md](docs/results/kpis.md). Every value comes from a comm
 | Coverage (v2) | — | 100 % statements, functions and lines; 97.5 % branches |
 | Local confirmation time (**Hardhat automine, not consensus**) | — | median 13.7 ms through the local node, 1.1 ms in-process |
 
+**Besu QBFT (federated deployment, v2 contracts, 4 validators on one laptop)**
+
+| KPI | Value |
+|---|---|
+| Validators / block period | 4 (NGO A, NGO B, partner bank, regulator) / 2.00 s |
+| Confirmation time, 20 sequential tx | median 1,981 ms, mean 1,970 ms, p95 2,069 ms |
+| Confirmation time, demo (10 tx) | median 1,974 ms, mean 1,861 ms |
+| Burst of 20 tx | all in one block, all confirmed in 2,153 ms |
+| 1 of 4 validators stopped | still commits (5/5 tx) |
+| 2 of 4 validators stopped | halts (0 blocks, tx pending) |
+| Recovery after restart | 67.7 s to the next block (QBFT round-change backoff); pending tx committed |
+
 **Security audit** ([docs/AUDIT.md](docs/AUDIT.md)): 14 findings (2 High, 4 Medium, 3 Low, 5 Info).
 - **Fixed in v2:** 7 findings. They include a suspended supplier still being payable, and roles that could be combined (the bank approving itself as supplier, a supplier confirming its own delivery).
 - **Accepted and documented:** 2. One is the lack of per-NGO scoping; the other is guessable document hashes, handled off-chain with a salt.
@@ -159,7 +201,8 @@ From [docs/results/kpis.md](docs/results/kpis.md). Every value comes from a comm
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): reference design. Participants and roles, asset model, contract functions, events and access rules, state machines, interaction and sequence diagrams, design justifications, changes since Part 2.
 - [docs/AUDIT.md](docs/AUDIT.md): security audit, fixes, and the prompt for the cross-check with ChatGPT, Gemini and Copilot.
-- [docs/results/kpis.md](docs/results/kpis.md): Phase 3 evaluation.
+- [docs/BESU.md](docs/BESU.md): the federated Besu QBFT network: what, why, how to run, troubleshooting.
+- [docs/results/kpis.md](docs/results/kpis.md) and [docs/results/besu-kpis.md](docs/results/besu-kpis.md): Phase 3 evaluation (Hardhat and Besu).
 - [TEAM.md](TEAM.md): team roles and Git workflow.
 
 ## Team
