@@ -1,15 +1,15 @@
-# Command: npx hardhat coverage   (solidity-coverage 0.8.17, contracts v2 tag v2-after-audit, 2026-12-05 21:46 UTC)
+# Command: npx hardhat coverage   (solidity-coverage 0.8.17, contracts v2 tag v2-after-audit, 2026-12-05 21:50 UTC)
 
 -----------------------|----------|----------|----------|----------|----------------|
 File                   |  % Stmts | % Branch |  % Funcs |  % Lines |Uncovered Lines |
 -----------------------|----------|----------|----------|----------|----------------|
- contracts\            |      100 |    96.88 |      100 |    99.44 |                |
+ contracts\            |      100 |     97.5 |      100 |      100 |                |
   AmenaPayments.sol    |      100 |    96.88 |      100 |      100 |                |
-  AmenaProcurement.sol |      100 |    96.05 |      100 |    98.92 |            159 |
+  AmenaProcurement.sol |      100 |    97.37 |      100 |      100 |                |
   AmenaRoleIds.sol     |      100 |      100 |      100 |      100 |                |
   AmenaRoles.sol       |      100 |      100 |      100 |      100 |                |
 -----------------------|----------|----------|----------|----------|----------------|
-All files              |      100 |    96.88 |      100 |    99.44 |                |
+All files              |      100 |     97.5 |      100 |      100 |                |
 -----------------------|----------|----------|----------|----------|----------------|
 
 > Istanbul reports written to ./coverage/ and ./coverage.json

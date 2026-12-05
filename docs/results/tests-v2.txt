@@ -1,14 +1,14 @@
-AMENA - full test run against contracts v2 (after audit). Suites: step-3 unit+scenario tests (unchanged), security.test.ts (33 unauthorized operations), hardening.test.ts (v2 fixes).
-Commit: 7a4c64b + uncommitted v2 changes in contracts/ and test/ (committed right after as tag v2-after-audit)
+AMENA - full test run against contracts v2 (tag v2-after-audit). Suites: step-3 unit+scenario tests (77, incl. second-receipt test added 6 Dec), security.test.ts (33 unauthorized operations), hardening.test.ts (17 v2 fixes).
+Commit: c7fbd1a  (working tree: 1 changed files in contracts/ and test/)
 Command: npx hardhat test
-Date: 2026-12-05 21:38 UTC
+Date: 2026-12-05 21:50 UTC
 Toolchain: node v26.14.0, hardhat 2.30.0, solc 0.8.28
 ------------------------------------------------------------------------
 
 
   AmenaPayments
     threshold (1,000 TND = 1,000,000 millimes, controller strictly above)
-      ✔ CONTROLLER_THRESHOLD is 1,000,000 millimes (483ms)
+      ✔ CONTROLLER_THRESHOLD is 1,000,000 millimes (439ms)
       ✔ exactly 1,000.000 TND: treasurer alone approves
       ✔ 1,000.001 TND: controller required
       ✔ rejects: controller approval on a payment at or below 1,000 TND
@@ -35,15 +35,15 @@ Toolchain: node v26.14.0, hardhat 2.30.0, solc 0.8.28
       ✔ bank can reject an approved payment; treasurer and controller cannot
       ✔ rejects: rejecting a settled or rejected payment
       ✔ bank settles an approved payment and records the bank reference hash
-      ✔ rejects: settlement by a non-bank account (49ms)
+      ✔ rejects: settlement by a non-bank account (51ms)
       ✔ rejects: settling twice
     suspended supplier
       ✔ rejects: payment request for a supplier suspended after delivery
       ✔ rejects: settlement of an approved payment after the supplier was suspended
     wrong role on every restricted function
-      ✔ requestPayment: only NGO finance officer (42ms)
-      ✔ approveAsTreasurer: only treasurer (58ms)
-      ✔ approveAsController: only controller (52ms)
+      ✔ requestPayment: only NGO finance officer (38ms)
+      ✔ approveAsTreasurer: only treasurer (46ms)
+      ✔ approveAsController: only controller (39ms)
       ✔ rejectPayment: only treasurer, controller or bank
     invalid inputs
       ✔ rejects: zero rejection reason and zero bank reference
@@ -74,12 +74,13 @@ Toolchain: node v26.14.0, hardhat 2.30.0, solc 0.8.28
       ✔ disputeDelivery: only the designated beneficiary representative
       ✔ resolveDispute: only the independent controller
       ✔ submitInvoice: only the order's supplier
-      ✔ verifyInvoice and rejectInvoice: only NGO finance officer (46ms)
+      ✔ verifyInvoice and rejectInvoice: only NGO finance officer (42ms)
     state checks
       ✔ rejects: receipt before the supplier accepted the order
       ✔ rejects: confirmation before a receipt exists
       ✔ rejects: cancelling a delivered order or a cancelled order
       ✔ rejects: cancelling while a receipt waits for co-signature
+      ✔ rejects: a second delivery receipt while one is pending (Submitted) or disputed
       ✔ rejects: accepting an order twice
     invalid inputs
       ✔ rejects: zero amount
@@ -129,8 +130,8 @@ Toolchain: node v26.14.0, hardhat 2.30.0, solc 0.8.28
       ✔ an order still works end to end with fresh accounts after the fixes
 
   Scenario: pay a supplier only after verified delivery
-    ✔ above 1,000 TND (2,500 TND): 10 transactions, controller co-signs, settled (45ms)
-    ✔ at or below 1,000 TND (800 TND): 9 transactions, no controller, settled (39ms)
+    ✔ above 1,000 TND (2,500 TND): 10 transactions, controller co-signs, settled
+    ✔ at or below 1,000 TND (800 TND): 9 transactions, no controller, settled
 
   Unauthorized operations (must all be rejected)
     ✔ W01 rejects: outsider issues a purchase order
@@ -146,18 +147,18 @@ Toolchain: node v26.14.0, hardhat 2.30.0, solc 0.8.28
     ✔ W11 rejects: treasurer requests a payment
     ✔ W12 rejects: finance officer (no treasurer role) approves as treasurer
     ✔ W13 rejects: treasurer approves as controller
-    ✔ W14 rejects: supplier rejects a payment (58ms)
-    ✔ W15 rejects: treasurer settles a payment (54ms)
+    ✔ W14 rejects: supplier rejects a payment
+    ✔ W15 rejects: treasurer settles a payment
     ✔ W16 rejects: non-admin grants the treasurer role
     ✔ W17 rejects: admin approves a supplier (bank-only)
     ✔ B01 rejects: payment requested before the representative co-signed
     ✔ B02 rejects: payment requested before the invoice is verified
-    ✔ B03 rejects: requester approves own payment (72ms)
-    ✔ B04 rejects: payment above 1,000 TND settled without the controller (77ms)
-    ✔ B05 rejects: same person approves as treasurer and as controller (65ms)
-    ✔ B06 rejects: second payment for the same order (62ms)
-    ✔ A01 rejects: [AUD-01] payment requested for a supplier suspended after delivery (62ms)
-    ✔ A02 rejects: [AUD-01] approved payment settled after the supplier was suspended (61ms)
+    ✔ B03 rejects: requester approves own payment
+    ✔ B04 rejects: payment above 1,000 TND settled without the controller
+    ✔ B05 rejects: same person approves as treasurer and as controller
+    ✔ B06 rejects: second payment for the same order
+    ✔ A01 rejects: [AUD-01] payment requested for a supplier suspended after delivery
+    ✔ A02 rejects: [AUD-01] approved payment settled after the supplier was suspended
     ✔ A03 rejects: [AUD-01] suspended supplier submits a delivery receipt
     ✔ A04 rejects: [AUD-01] suspended supplier submits an invoice
     ✔ A05 rejects: [AUD-03] revoked representative confirms a delivery
@@ -168,14 +169,13 @@ Toolchain: node v26.14.0, hardhat 2.30.0, solc 0.8.28
     ✔ A10 rejects: [AUD-05] admin renounces the last admin role (governance lost)
 
 
-  126 passing (3s)
+  127 passing (2s)
 
 ------------------------------------------------------------------------
 exit code: 0
 
-SUMMARY (v2): 126 tests, 126 passed, 0 failed (pass rate 100 %)
-  - step-3 suite (same 76 tests as tests-v1.txt): 76/76 passed
-    (separate run: npx hardhat test test/AmenaRoles.test.ts test/AmenaProcurement.test.ts
-     test/AmenaPayments.test.ts test/scenario.test.ts -> "76 passing")
+SUMMARY (v2): 127 tests, 127 passed, 0 failed (pass rate 100 %)
+  - step-3 suite: 76 original tests + 1 added on 6 Dec 2026 (second delivery receipt while
+    one is pending or disputed) = 77/77 passed
   - security.test.ts (unauthorized operations): 33/33 rejected
   - hardening.test.ts (audit fixes, exact errors): 17/17 passed

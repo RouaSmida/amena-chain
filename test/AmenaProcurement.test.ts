@@ -273,6 +273,17 @@ describe("AmenaProcurement", function () {
         .to.be.revertedWithCustomError(f.procurement, "InvalidEvidenceStatus").withArgs(EvidenceStatus.Submitted);
     });
 
+    it("rejects: a second delivery receipt while one is pending (Submitted) or disputed", async function () {
+      const f = await loadFixture(deployAmena);
+      const id = await issueAndSubmitReceipt(f);
+      await expect(f.procurement.connect(f.supplier).submitDeliveryReceipt(id, docHash("receipt v2")))
+        .to.be.revertedWithCustomError(f.procurement, "InvalidEvidenceStatus").withArgs(EvidenceStatus.Submitted);
+      await f.procurement.connect(f.rep).disputeDelivery(id, docHash("dispute"));
+      await expect(f.procurement.connect(f.supplier).submitDeliveryReceipt(id, docHash("receipt v3")))
+        .to.be.revertedWithCustomError(f.procurement, "InvalidEvidenceStatus").withArgs(EvidenceStatus.Disputed);
+      expect((await f.procurement.getOrder(id)).receiptHash).to.equal(docHash(`receipt:${id}`));
+    });
+
     it("rejects: accepting an order twice", async function () {
       const f = await loadFixture(deployAmena);
       const id = await issueOrder(f);
