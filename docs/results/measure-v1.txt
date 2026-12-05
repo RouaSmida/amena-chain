@@ -1,0 +1,47 @@
+# Command: git checkout v1-before-audit -- contracts && ITER=20 npx hardhat run scripts/measure.ts  (in-process; contracts restored to v2 afterwards)
+# Contracts: v1 (tag v1-before-audit). Run on 2026-12-05 21:45 UTC, node v26.14.0, hardhat 2.30.0
+
+Compiled 3 Solidity files successfully (evm target: paris).
+AMENA KPI measurement - network "hardhat", ITER=20
+
+Gas per step - 2,500 TND (> 1,000 TND), first order on a fresh deployment
+  createOrder              260088
+  acceptOrder               37919
+  submitDeliveryReceipt     74462
+  confirmDelivery           37685
+  submitInvoice             55417
+  verifyInvoice             36107
+  requestPayment           243953
+  approveAsTreasurer        60349
+  approveAsController       64795
+  settlePayment             58616
+  TOTAL                    929391   (10 transactions)
+
+Gas per step - 800 TND (<= 1,000 TND), second order
+  createOrder              242976
+  acceptOrder               37919
+  submitDeliveryReceipt     74462
+  confirmDelivery           37685
+  submitInvoice             55417
+  verifyInvoice             36107
+  requestPayment           206953
+  approveAsTreasurer        81493
+  settlePayment             58616
+  TOTAL                    831628   (9 transactions)
+
+Gas per step - 2,500 TND, steady state (repetition 20)
+  createOrder              242988
+  acceptOrder               37919
+  submitDeliveryReceipt     74462
+  confirmDelivery           37685
+  submitInvoice             55417
+  verifyInvoice             36107
+  requestPayment           226853
+  approveAsTreasurer        60349
+  approveAsController       64795
+  settlePayment             58616
+  TOTAL                    895191   (10 transactions)
+
+Local confirmation time (send -> receipt), 200 transactions = 20 x 10-tx flows
+  min 0.7 ms | median 1.0 ms | mean 1.1 ms | p95 1.5 ms | max 4.4 ms
+  Hardhat automine (1 block per transaction) on this machine - NOT Besu/QBFT consensus performance.

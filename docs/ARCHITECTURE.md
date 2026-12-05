@@ -435,10 +435,13 @@ amena-chain/
 │   ├── AmenaRoles.test.ts
 │   ├── AmenaProcurement.test.ts
 │   ├── AmenaPayments.test.ts
-│   └── scenario.test.ts      # full §5 scenario end to end
+│   ├── scenario.test.ts      # full §5 scenario end to end
+│   ├── security.test.ts      # 33 unauthorized operations (KPI, run on v1 and v2)
+│   └── hardening.test.ts     # v2 audit fixes, exact errors
 ├── scripts/
 │   ├── deploy.ts             # deploy + grant demo roles
-│   └── demo.ts               # runs the §5 scenario step by step (live demo)
+│   ├── demo.ts               # runs the §5 scenario step by step (live demo)
+│   └── measure.ts            # KPI measurement: gas per step, tx count, local timing
 └── docs/
     ├── ARCHITECTURE.md       # this file
     ├── AUDIT.md              # security review of v1, fixes in v2

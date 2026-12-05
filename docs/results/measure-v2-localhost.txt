@@ -1,0 +1,46 @@
+# Command: npx hardhat node (fresh) ; ITER=20 npx hardhat run scripts/measure.ts --network localhost  (JSON-RPC to local node)
+# Contracts: v2 (tag v2-after-audit). Run on 2026-12-05 21:45 UTC, node v26.14.0, hardhat 2.30.0
+
+AMENA KPI measurement - network "localhost", ITER=20
+
+Gas per step - 2,500 TND (> 1,000 TND), first order on a fresh deployment
+  createOrder              260224
+  acceptOrder               37984
+  submitDeliveryReceipt     80182
+  confirmDelivery           43411
+  submitInvoice             61137
+  verifyInvoice             36166
+  requestPayment           247132
+  approveAsTreasurer        60371
+  approveAsController       64817
+  settlePayment             63913
+  TOTAL                    955337   (10 transactions)
+
+Gas per step - 800 TND (<= 1,000 TND), second order
+  createOrder              243112
+  acceptOrder               37984
+  submitDeliveryReceipt     80182
+  confirmDelivery           43411
+  submitInvoice             61137
+  verifyInvoice             36166
+  requestPayment           210132
+  approveAsTreasurer        81515
+  settlePayment             63913
+  TOTAL                    857552   (9 transactions)
+
+Gas per step - 2,500 TND, steady state (repetition 20)
+  createOrder              243124
+  acceptOrder               37984
+  submitDeliveryReceipt     80182
+  confirmDelivery           43411
+  submitInvoice             61137
+  verifyInvoice             36166
+  requestPayment           230032
+  approveAsTreasurer        60371
+  approveAsController       64817
+  settlePayment             63913
+  TOTAL                    921137   (10 transactions)
+
+Local confirmation time (send -> receipt), 200 transactions = 20 x 10-tx flows
+  min 7.5 ms | median 13.7 ms | mean 14.6 ms | p95 21.6 ms | max 31.9 ms
+  Hardhat automine (1 block per transaction) on this machine - NOT Besu/QBFT consensus performance.

@@ -1,0 +1,131 @@
+# AMENA — KPI results (Phase 3)
+
+All figures below come from commands that were run on 5 Dec 2026 (UTC). The raw output of each one is in this folder.
+- **Machine:** Windows 11, Node v26.14.0, Hardhat 2.30.0, solc 0.8.28 (optimizer 200 runs, EVM `paris`).
+- **v1** = git tag `v1-before-audit`. **v2** = git tag `v2-after-audit` (see [../AUDIT.md](../AUDIT.md)).
+- **Network:** local Hardhat network only. **No Besu/QBFT network was run**, so no consensus performance is reported.
+
+## Summary
+
+| KPI | v1 (before audit) | v2 (after audit) | Source |
+|---|---|---|---|
+| Test pass rate, same 76 tests (step-3 unit + scenario suite) | **71 / 76 = 93.4 %** | **76 / 76 = 100 %** | [tests-v1.txt](tests-v1.txt), [tests-v2.txt](tests-v2.txt) |
+| Test pass rate, full v2 suite (126 tests) | not meaningful on v1 (see note 1) | **126 / 126 = 100 %** | [tests-v2.txt](tests-v2.txt) |
+| Unauthorized-operation rejection rate (33 forbidden operations) | **23 / 33 = 69.7 %** | **33 / 33 = 100 %** | [security-v1.txt](security-v1.txt), [security-v2.txt](security-v2.txt) |
+| Transactions per scenario, payment > 1,000 TND | 10 | 10 | `scenario.test.ts`, [measure-v1.txt](measure-v1.txt), [measure-v2.txt](measure-v2.txt) |
+| Transactions per scenario, payment ≤ 1,000 TND | 9 | 9 | same |
+| Gas, full scenario 2,500 TND (fresh deployment) | 929,391 | 955,337 (+25,946, **+2.79 %**) | [measure-v1.txt](measure-v1.txt), [measure-v2.txt](measure-v2.txt) |
+| Gas, full scenario 800 TND | 831,628 | 857,552 (+25,924, **+3.12 %**) | same |
+| Gas, full scenario 2,500 TND (steady state, 22nd order) | 895,191 | 921,137 (+25,946, **+2.90 %**) | same |
+| Code coverage (v2, full suite) | — | statements 100 %, branches 96.88 %, functions 100 %, lines 99.44 % | [coverage-v2.txt](coverage-v2.txt) |
+| Local confirmation time, **Hardhat automine**, JSON-RPC to local node (200 tx) | — | median 13.7 ms, mean 14.6 ms, p95 21.6 ms (min 7.5, max 31.9) | [measure-v2-localhost.txt](measure-v2-localhost.txt) |
+| Local confirmation time, **Hardhat automine**, in-process network (200 tx) | — | median 1.1 ms, mean 1.2 ms, p95 2.3 ms (min 0.7, max 5.2) | [measure-v2.txt](measure-v2.txt) |
+
+## 1. Test pass rate
+
+**v1, against the 76 step-3 tests** (written from ARCHITECTURE.md and Part 1/2 before the audit): 71 passed, 5 failed. Each failure is a real gap in v1:
+- A supplier suspended after delivery can still have a payment **requested** (1 test) and **settled** (1 test). This breaks Part 1 §6 and Part 2 §2.4.
+- A zero address is accepted when deploying `AmenaRoles`, `AmenaProcurement` and `AmenaPayments` (3 tests).
+
+**v2:** the same 76 tests pass (76/76). The full v2 suite also passes, 126/126:
+- the 76 step-3 tests;
+- 33 unauthorized-operation cases;
+- 17 hardening tests.
+
+*Note 1.* We also tried running the full 126-test suite on v1. This is not a valid measurement. `hardening.test.ts` checks custom errors that only exist in v2, so on v1 the matcher fails before it has waited for the transaction. That transaction then most likely lands in the next test's state: test W17 passed when the attack suite ran alone but failed after the hardening tests. Because the result was contaminated, the file was not kept. The v1 figures above come only from runs where every test can execute correctly on v1.
+
+## 2. Unauthorized-operation rejection rate
+
+`test/security.test.ts` contains 33 operations that the AMENA rules forbid. A case passes when the contracts reject the operation (the transaction reverts). The same file was run against v1 and v2.
+
+| Group | Cases | v1 rejected | v2 rejected |
+|---|---|---|---|
+| W: wrong role on each restricted function (and role administration) | 17 | 17 | 17 |
+| B: business-rule bypass (before co-signature, before invoice verification, self-approval, missing controller, controller = treasurer, second payment) | 6 | 6 | 6 |
+| A: attacks found in the audit (AUD-01 to AUD-05) | 10 | **0** | 10 |
+| **Total** | **33** | **23 (69.7 %)** | **33 (100 %)** |
+
+Read this as follows: v1 already enforced every rule written in the specification. The 10 attacks found during the audit, however, all succeeded on v1. They are:
+- paying or progressing a suspended supplier;
+- a revoked beneficiary representative confirming a delivery;
+- the bank approving itself as supplier;
+- a supplier acting as its own beneficiary representative;
+- a finance officer acting as a supplier;
+- the admin taking the bank role;
+- the admin removing the last admin.
+
+*Limitation:* the attack cases were written during the audit, after v1 was frozen. The v1 rate therefore measures how many of the *known* attacks v1 resisted. It is not an independent estimate of how many vulnerabilities remain.
+
+## 3. Gas per function (hardhat-gas-reporter)
+
+From [gas-report-v2.txt](gas-report-v2.txt) (v2, full suite, `REPORT_GAS=true`). Values are gas units. On Besu with `min-gas-price=0` this is a measure of computing cost, not money.
+
+| Contract.function | Min | Max | Avg | Calls |
+|---|---|---|---|---|
+| AmenaProcurement.createOrder | 243,124 | 260,224 | 259,166 | 97 |
+| AmenaProcurement.acceptOrder | — | — | 37,984 | 88 |
+| AmenaProcurement.submitDeliveryReceipt | 46,134 | 80,182 | 79,772 | 83 |
+| AmenaProcurement.confirmDelivery | — | — | 43,411 | 67 |
+| AmenaProcurement.disputeDelivery | 39,201 | 39,213 | 39,211 | 6 |
+| AmenaProcurement.resolveDispute | 36,668 | 41,726 | 40,040 | 3 |
+| AmenaProcurement.submitInvoice | 44,189 | 61,137 | 60,859 | 61 |
+| AmenaProcurement.verifyInvoice | — | — | 36,166 | 53 |
+| AmenaProcurement.rejectInvoice | — | — | 37,059 | 2 |
+| AmenaProcurement.cancelOrder | 38,555 | 38,718 | 38,596 | 4 |
+| AmenaPayments.requestPayment | 210,132 | 247,132 | 235,695 | 46 |
+| AmenaPayments.approveAsTreasurer | 60,371 | 81,650 | 74,477 | 27 |
+| AmenaPayments.approveAsController | 43,250 | 64,817 | 56,190 | 5 |
+| AmenaPayments.rejectPayment | 63,735 | 86,926 | 78,413 | 8 |
+| AmenaPayments.settlePayment | — | — | 63,913 | 10 |
+| AmenaRoles.grantRole | 29,656 | 74,400 | 68,224 | 23 |
+| AmenaRoles.revokeRole | 29,650 | 29,662 | 29,652 | 15 |
+| AmenaRoles.renounceRole | — | — | 30,280 | 1 |
+| **Deployment** AmenaRoles / AmenaProcurement / AmenaPayments | | | 724,814 / 1,218,834 / 1,217,841 | |
+
+**Gas per step of the scenario** (exact values from one run, [measure-v1.txt](measure-v1.txt) and [measure-v2.txt](measure-v2.txt), 2,500 TND, first order on a fresh deployment):
+
+| Step | v1 | v2 | Δ | Why |
+|---|---|---|---|---|
+| createOrder | 260,088 | 260,224 | +136 | |
+| acceptOrder | 37,919 | 37,984 | +65 | |
+| submitDeliveryReceipt | 74,462 | 80,182 | +5,720 | AUD-01: supplier role re-checked |
+| confirmDelivery | 37,685 | 43,411 | +5,726 | AUD-03: representative role re-checked |
+| submitInvoice | 55,417 | 61,137 | +5,720 | AUD-01 |
+| verifyInvoice | 36,107 | 36,166 | +59 | |
+| requestPayment | 243,953 | 247,132 | +3,179 | AUD-01: supplier not suspended |
+| approveAsTreasurer | 60,349 | 60,371 | +22 | |
+| approveAsController | 64,795 | 64,817 | +22 | |
+| settlePayment | 58,616 | 63,913 | +5,297 | AUD-01: supplier not suspended |
+| **Total (10 tx)** | **929,391** | **955,337** | **+25,946 (+2.79 %)** | |
+
+The security fixes cost about **+2.8 % to +3.1 % gas per payment flow**. Deployment of `AmenaRoles` grows from about 448k to 725k gas, because of the role-conflict and last-admin checks. `AmenaProcurement` deployment shrinks from about 1.38M to 1.22M gas, because v2 moved the repeated role checks into one helper function. The gas-reporter averages for v1 ([gas-report-v1.txt](gas-report-v1.txt)) and for v2 on the same 76 tests ([gas-report-v2-step3.txt](gas-report-v2-step3.txt)) are kept for reference. Their call mix differs slightly, because 5 tests that fail on v1 stop early, so the table above is the like-for-like comparison.
+
+## 4. Transactions per scenario
+
+The scenario test (`test/scenario.test.ts`) asserts the exact list of mined transactions, and it passes on v1 and v2. [measure-v2.txt](measure-v2.txt) and [demo-output.txt](demo-output.txt) give the same counts:
+
+| Flow | Transactions (order → settlement) | Steps |
+|---|---|---|
+| Payment > 1,000 TND | **10** | createOrder, acceptOrder, submitDeliveryReceipt, confirmDelivery, submitInvoice, verifyInvoice, requestPayment, approveAsTreasurer, approveAsController, settlePayment |
+| Payment ≤ 1,000 TND | **9** | same, without approveAsController |
+
+These match the counts designed in ARCHITECTURE.md §8. The rejected request in the demo (before co-signature) is an extra transaction that is mined with status 0 and changes no state.
+
+## 5. Local confirmation time (Hardhat automine; this is not consensus performance)
+
+This is the wall-clock time from sending a transaction to receiving its receipt, measured over 20 repetitions of the 10-transaction flow (200 transactions) with `scripts/measure.ts`:
+
+| Path | min | median | mean | p95 | max |
+|---|---|---|---|---|---|
+| JSON-RPC to `npx hardhat node` (as in the demo) | 7.5 ms | 13.7 ms | 14.6 ms | 21.6 ms | 31.9 ms |
+| In-process Hardhat network | 0.7 ms | 1.1 ms | 1.2 ms | 2.3 ms | 5.2 ms |
+
+The demo run itself (10 successful transactions) measured min 8.9 ms, mean 15.1 ms and max 20.7 ms ([demo-output.txt](demo-output.txt)).
+
+**This is not a measure of blockchain performance.** Hardhat mines each transaction immediately in a single process, with no network, no validators and no consensus. On the target Besu network, a transaction is final once a QBFT block is committed by 3 of the 4 validators. Its latency depends on the configured block period and on the network, and it was **not measured**, because no Besu network was built in this submission.
+
+## Known gaps
+
+- **Branch coverage is 96.88 %, not 100 %.** The uncovered line is `AmenaProcurement.sol:159`: a second receipt submitted while one is still pending. No test covers that case yet.
+- **Not measured:** Besu/QBFT latency, throughput and fault tolerance; behaviour under load; gas on Besu (expected to be identical, since the EVM bytecode is the same, but not verified).
+- **Cross-check of the audit with ChatGPT, Gemini and Copilot** is still to be filled in by the team in [../AUDIT.md](../AUDIT.md).
