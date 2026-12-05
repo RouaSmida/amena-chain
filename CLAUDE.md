@@ -1,0 +1,68 @@
+# CLAUDE.md — AMENA ("every dinar, traced")
+
+University blockchain project. Due **6 December 2026**; pitch on Monday.
+Team of 4: Ghaith, Koussay, Roua, Rooya.
+The reference design is **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+
+## Working rules (mandatory)
+1. **Run every command yourself** (compile, test, coverage, gas report, demo). Never ask a team member to run something just so you can report its result.
+2. **Never invent test results, numbers or measurements.** Every figure in the README, report or slides must come from a command that was actually run, and its raw output must be saved in `docs/results/`. If something was not measured, write "not measured".
+3. **Keep code, README and report consistent with docs/ARCHITECTURE.md.** If a design change is needed, update ARCHITECTURE.md first, then the code, then the README and report.
+4. Always keep **target design** (Besu/QBFT) separate from the **local prototype** (Hardhat). Do not present Hardhat timings as Besu performance.
+
+## Project
+- AMENA (formerly "Transparent Charity Donations" in Parts 1 and 2) is a federated blockchain that traces charity donations in Tunisia, from the donor's payment to the goods delivered to beneficiaries.
+- Real money (TND) moves through a partner bank. The blockchain records and enforces the rules.
+- **No cryptocurrency. No personal data on-chain.** Documents are stored off-chain; only their hashes go on-chain.
+
+## Assignment (3 phases)
+1. **Design:** participants and roles, type (public / private / federated) with justification, assets, smart contracts, consensus.
+2. **Development:** study which framework fits (Hyperledger, Hedera, Ethereum, …), then build it. Only **one** smart contract scenario is required.
+3. **Evaluation:** define KPIs and carry out an evaluation study.
+
+**Deliverables:** report in an editable format (Word or LaTeX) + PDF, and the code on GitHub (`RouaSmida/amena-chain`).
+
+## Fixed decisions (keep consistent with Part 2)
+- **Participants:**
+  - Network members: NGOs, partner bank, regulator.
+  - Control functions: independent controller, auditor.
+  - App users: donors, suppliers, beneficiary representatives.
+- **Type:** federated / consortium, permissioned.
+- **Target network:** Hyperledger Besu with QBFT consensus. Nodes are run by the NGOs, the bank and the regulator.
+- **Prototype:** Solidity on a local Hardhat network. The same contracts run on Besu.
+- **Smart contracts (design):** Campaign, Donation, Procurement, Payment, Audit.
+- **Implemented scenario:** "pay a supplier only after verified delivery".
+  1. `AmenaRoles`: role management for NGO finance officer, treasurer, bank, controller, supplier, beneficiary representative, auditor and admin.
+  2. `AmenaProcurement`: purchase orders, supplier delivery receipt, co-signature (or dispute) by the designated beneficiary representative, invoice verification by the **NGO finance officer**. The **independent controller** resolves disputed delivery evidence.
+  3. `AmenaPayments`: request, approve, reject and settle payments, with these rules:
+     - the order must be delivered and its invoice verified;
+     - the requester cannot approve;
+     - **strictly above** 1,000 TND the independent controller must also approve, and must be a different person from the treasurer who approved;
+     - one payment per order;
+     - the amount is taken from the order;
+     - only the bank settles, and it records the bank reference hash.
+  - Call graph: `AmenaPayments` calls `AmenaProcurement` and `AmenaRoles`; `AmenaProcurement` calls `AmenaRoles`.
+- **Team roles:**
+  - Roua: project lead, architecture, report.
+  - Koussay: smart contract review and testing.
+  - Rooya: slides and live demo.
+  - Ghaith: KPI evaluation and professor Q&A.
+
+## Decisions taken on 5 Dec 2026
+- ARCHITECTURE.md is aligned with **Part 2** (`docs/Part2_Project_Definition.pdf`) for names, roles, states and the 1,000 TND rule.
+  - Part 2 chose Hyperledger Fabric; we now target Besu/QBFT. The report explains this in "Changes since Part 2" as the result of the Phase 2 framework study.
+- The bank approves and suspends suppliers (it is the admin of `SUPPLIER_ROLE`).
+- In the prototype, one deployer account holds the admin role. In the target design, governance holds it.
+- A rejected payment frees the order for a new request.
+- **No Besu Docker network** in this submission. Never report Besu latency or throughput.
+- **Report format:** Word (`docs/report/AMENA_Report.docx`), exported to PDF.
+- **Keep Node 26.** Only raise it if Hardhat actually fails because of it.
+
+## Conventions
+- Amounts are in millimes (`uint256`; 1 TND = 1,000 millimes). The controller threshold is `1_000_000`.
+- Document references are `bytes32` SHA-256 hashes.
+- Use custom errors, emit an event on every state change, and write at least one negative test per business rule.
+- Course material (PDFs) goes in `docs/course/`.
+- Part 1 and Part 2 submissions are in `docs/`.
+- The assignment text is in `docs/assignment.txt`.
+- The report goes in `docs/report/`.

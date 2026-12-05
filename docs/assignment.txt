@@ -1,0 +1,5 @@
+ASSIGNMENT (3 phases):
+Phase 1 – Design: participants of the business network, role of each, justification of the type (public / private / federated), assets, smart contracts, consensus protocol.
+Phase 2 – Development: study of which framework fits (Hyperledger, Hedera, Ethereum, etc.), then develop the blockchain (only ONE smart contract scenario is required).
+Phase 3 – Evaluation: define KPIs and conduct an evaluation study.
+Deliverables: report in editable format (Word or LaTeX) + PDF, and the code on GitHub.

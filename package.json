@@ -1,0 +1,38 @@
+{
+  "name": "amena-chain",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AMENA - every dinar, traced. Federated blockchain prototype for traceable charity donations in Tunisia.",
+  "license": "MIT",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "gas": "cross-env REPORT_GAS=true hardhat test",
+    "node": "hardhat node",
+    "deploy": "hardhat run scripts/deploy.ts --network localhost",
+    "demo": "hardhat run scripts/demo.ts --network localhost"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "2.1.2",
+    "@nomicfoundation/hardhat-ethers": "3.1.4",
+    "@nomicfoundation/hardhat-network-helpers": "1.1.2",
+    "@nomicfoundation/hardhat-toolbox": "6.1.2",
+    "@typechain/ethers-v6": "0.5.1",
+    "@typechain/hardhat": "9.1.0",
+    "@types/chai": "4.3.20",
+    "@types/mocha": "10.0.10",
+    "@types/node": "26.6.11",
+    "chai": "4.5.0",
+    "cross-env": "10.1.0",
+    "ethers": "6.17.0",
+    "hardhat": "2.30.0",
+    "hardhat-gas-reporter": "2.3.0",
+    "solidity-coverage": "0.8.17",
+    "ts-node": "10.9.2",
+    "typechain": "8.3.2",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.6.1"
+  }
+}
