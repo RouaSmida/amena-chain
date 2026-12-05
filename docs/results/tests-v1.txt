@@ -1,0 +1,156 @@
+AMENA - test run against contracts v1 (tag v1-before-audit). Tests from step 3, written against ARCHITECTURE.md and the Part 1/2 rules before the audit.
+Commit: 034d641 - contracts/ identical to tag v1-before-audit; test/ = step-3 tests (not yet committed at run time)
+Command: npx hardhat test
+Date: 2026-12-05 21:32 UTC
+Toolchain: node v26.14.0, hardhat 2.30.0, solc 0.8.28
+------------------------------------------------------------------------
+
+
+  AmenaPayments
+    threshold (1,000 TND = 1,000,000 millimes, controller strictly above)
+      ✔ CONTROLLER_THRESHOLD is 1,000,000 millimes (454ms)
+      ✔ exactly 1,000.000 TND: treasurer alone approves
+      ✔ 1,000.001 TND: controller required
+      ✔ rejects: controller approval on a payment at or below 1,000 TND
+    pay only after verified delivery
+      ✔ rejects: request before the beneficiary representative co-signed
+      ✔ rejects: request after delivery but before the invoice is submitted
+      ✔ rejects: request when the invoice is submitted but not verified
+      ✔ rejects: request on a disputed delivery
+      ✔ amount and supplier are copied from the order
+    approvals
+      ✔ rejects: requester approves own payment (treasurer path)
+      ✔ rejects: requester approves own payment (controller path)
+      ✔ rejects: requester rejects own payment
+      ✔ missing controller above 1,000 TND: treasurer approval alone leaves it Requested and it cannot be settled
+      ✔ above 1,000 TND: approvals accepted in either order
+      ✔ rejects: controller = treasurer (treasurer first)
+      ✔ rejects: controller = treasurer (controller first)
+      ✔ rejects: a second treasurer or controller approval
+    one payment per order
+      ✔ rejects: second payment for the same order (while requested, and after settlement)
+      ✔ a rejected payment frees the order for a new request
+    rejection and settlement
+      ✔ treasurer, controller and bank can reject a requested payment
+      ✔ bank can reject an approved payment; treasurer and controller cannot
+      ✔ rejects: rejecting a settled or rejected payment
+      ✔ bank settles an approved payment and records the bank reference hash
+      ✔ rejects: settlement by a non-bank account (43ms)
+      ✔ rejects: settling twice
+    suspended supplier
+      1) rejects: payment request for a supplier suspended after delivery
+      2) rejects: settlement of an approved payment after the supplier was suspended
+    wrong role on every restricted function
+      ✔ requestPayment: only NGO finance officer (48ms)
+      ✔ approveAsTreasurer: only treasurer (47ms)
+      ✔ approveAsController: only controller (44ms)
+      ✔ rejectPayment: only treasurer, controller or bank
+    invalid inputs
+      ✔ rejects: zero rejection reason and zero bank reference
+      ✔ rejects: unknown payment ids (0 and 99) and unknown order id
+      3) rejects: deployment with a zero roles or zero procurement address
+
+  AmenaProcurement
+    happy path
+      ✔ issue -> accept -> receipt -> co-sign -> invoice -> verify makes the order payable
+      ✔ finance officer cancels an issued or accepted order
+    disputed delivery
+      ✔ a disputed receipt blocks delivery; controller accepts -> Delivered
+      ✔ controller rejects the disputed receipt -> supplier resubmits -> rep confirms
+      ✔ rejects: resolveDispute when nothing is disputed
+    rejected invoice
+      ✔ finance officer rejects the invoice with a reason; supplier resubmits; then verified
+      ✔ rejects: invoice submitted twice without a rejection in between
+      ✔ rejects: invoice before delivery is confirmed
+    suspended supplier
+      ✔ rejects: order to a supplier the bank has suspended
+      ✔ rejects: a supplier suspended after the order was issued cannot accept it
+    wrong role on every restricted function
+      ✔ createOrder: only NGO finance officer
+      ✔ acceptOrder: only the order's supplier
+      ✔ cancelOrder: only NGO finance officer
+      ✔ submitDeliveryReceipt: only the order's supplier
+      ✔ confirmDelivery: only the designated beneficiary representative
+      ✔ disputeDelivery: only the designated beneficiary representative
+      ✔ resolveDispute: only the independent controller
+      ✔ submitInvoice: only the order's supplier
+      ✔ verifyInvoice and rejectInvoice: only NGO finance officer (53ms)
+    state checks
+      ✔ rejects: receipt before the supplier accepted the order
+      ✔ rejects: confirmation before a receipt exists
+      ✔ rejects: cancelling a delivered order or a cancelled order
+      ✔ rejects: cancelling while a receipt waits for co-signature
+      ✔ rejects: accepting an order twice
+    invalid inputs
+      ✔ rejects: zero amount
+      ✔ rejects: zero campaign id, allocation id or items hash
+      ✔ rejects: zero address as supplier or beneficiary representative
+      ✔ rejects: beneficiary representative without BENEFICIARY_REP_ROLE
+      ✔ rejects: zero receipt, invoice, dispute-reason and invoice-rejection hashes
+      ✔ rejects: unknown order ids (0 and 99)
+      4) rejects: deployment with a zero roles address
+
+  AmenaRoles
+    setup
+      ✔ role ids are keccak256 of the role name
+      ✔ constructor gives ADMIN_ROLE to admin and BANK_ROLE to bank
+      ✔ the bank administers SUPPLIER_ROLE; admin administers the other roles
+    access rules
+      ✔ bank approves and suspends a supplier
+      ✔ rejects: admin cannot approve a supplier (only the bank can)
+      ✔ rejects: non-admin cannot grant an operational role
+      ✔ rejects: non-admin cannot revoke a role
+      ✔ rejects: a supplier cannot approve another supplier
+    invalid inputs
+      5) rejects: deployment with a zero admin or zero bank address
+
+  Scenario: pay a supplier only after verified delivery
+    ✔ above 1,000 TND (2,500 TND): 10 transactions, controller co-signs, settled (42ms)
+    ✔ at or below 1,000 TND (800 TND): 9 transactions, no controller, settled
+
+
+  71 passing (2s)
+  5 failing
+
+  1) AmenaPayments
+       suspended supplier
+         rejects: payment request for a supplier suspended after delivery:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\AmenaPayments.test.ts:259:7)
+
+  2) AmenaPayments
+       suspended supplier
+         rejects: settlement of an approved payment after the supplier was suspended:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\AmenaPayments.test.ts:267:7)
+
+  3) AmenaPayments
+       invalid inputs
+         rejects: deployment with a zero roles or zero procurement address:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\AmenaPayments.test.ts:337:7)
+
+  4) AmenaProcurement
+       invalid inputs
+         rejects: deployment with a zero roles address:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\AmenaProcurement.test.ts:348:7)
+
+  5) AmenaRoles
+       invalid inputs
+         rejects: deployment with a zero admin or zero bank address:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\AmenaRoles.test.ts:75:7)
+
+
+
+------------------------------------------------------------------------
+exit code: 5
+
+SUMMARY (v1): 76 tests, 71 passed, 5 failed (pass rate 93.4 %)
+Failed tests (each is a real gap in v1, kept for the audit):
+  1. AmenaPayments  - payment request for a supplier suspended after delivery is accepted
+  2. AmenaPayments  - settlement of an approved payment after the supplier was suspended is accepted
+  3. AmenaPayments  - deployment with a zero roles / procurement address is accepted
+  4. AmenaProcurement - deployment with a zero roles address is accepted
+  5. AmenaRoles     - deployment with a zero admin / bank address is accepted
