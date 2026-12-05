@@ -1,0 +1,226 @@
+# AMENA live-demo rehearsal on Besu, 2026-12-05 23:14 UTC. Wall-clock time of each command (Git Bash, one Windows 11 laptop, Docker Desktop).
+
+$ ./besu/stop.sh
+ Container amena-bank Stopping 
+ Container amena-ngo-a Stopping 
+ Container amena-ngo-b Stopping 
+ Container amena-regulator Stopping 
+ Container amena-bank Stopped 
+ Container amena-bank Removing 
+ Container amena-bank Removed 
+ Container amena-ngo-a Stopped 
+ Container amena-ngo-a Removing 
+ Container amena-ngo-a Removed 
+ Container amena-ngo-b Stopped 
+ Container amena-ngo-b Removing 
+ Container amena-ngo-b Removed 
+ Container amena-regulator Stopped 
+ Container amena-regulator Removing 
+ Container amena-regulator Removed 
+ Network amena-besu-net Removing 
+ Network amena-besu-net Removed 
+==> AMENA Besu network stopped.
+=> exit 0, 3545 ms elapsed
+
+$ ./besu/start.sh
+==> Starting 4 Besu nodes (docker compose up -d)
+ Network amena-besu-net Creating 
+ Network amena-besu-net Creating 
+ Network amena-besu-net Created 
+ Network amena-besu-net Created 
+ Container amena-regulator Creating 
+ Container amena-ngo-b Creating 
+ Container amena-ngo-a Creating 
+ Container amena-bank Creating 
+ Container amena-ngo-b Created 
+ Container amena-regulator Created 
+ Container amena-bank Created 
+ Container amena-ngo-a Created 
+ Container amena-bank Starting 
+ Container amena-ngo-a Starting 
+ Container amena-regulator Starting 
+ Container amena-ngo-b Starting 
+ Container amena-bank Started 
+ Container amena-ngo-a Started 
+ Container amena-regulator Started 
+ Container amena-ngo-b Started 
+==> Waiting for JSON-RPC on http://127.0.0.1:8545 (NGO A) and for blocks...
+==> Network up: block 2, NGO A connected to 3 peers (expected 3)
+    Validators (qbft_getValidatorsByBlockNumber latest):
+      "0x2189cfe02ba46796366f3967ea77d263ad952670"
+      "0x48d7195914e8d00c47f7750afd69270b172076a5"
+      "0xe573c800d1426ec4563e09b60034f5e48407fbd3"
+      "0xe6859c1fcce2c17761e778d220b55505d9aba5ec"
+Next: npx hardhat run scripts/deploy.ts --network besu
+      npx hardhat run scripts/demo.ts   --network besu
+=> exit 0, 21889 ms elapsed
+
+$ npx hardhat run scripts/deploy.ts --network besu
+Deploying AMENA on network "besu" (chainId 2026)
+AmenaRoles        0x5FbDB2315678afecb367f032d93F642f64180aa3
+AmenaProcurement  0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+AmenaPayments     0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+  Admin (governance)     granted NGO_FINANCE_ROLE      to NGO A finance officer (0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC)
+  Admin (governance)     granted TREASURER_ROLE        to NGO A treasurer (0x90F79bf6EB2c4f870365E785982E1f101E93b906)
+  Admin (governance)     granted CONTROLLER_ROLE       to Independent controller (0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65)
+  Admin (governance)     granted BENEFICIARY_REP_ROLE  to Beneficiary representative (0x976EA74026E726554dB657fA54763abd0C3a0aa9)
+  Admin (governance)     granted AUDITOR_ROLE          to Auditor (0x14dC79964da2C08b23698B3D3cc7Ca32193d9955)
+  Partner bank           granted SUPPLIER_ROLE         to Supplier (0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc)
+  (BANK_ROLE given to Partner bank and ADMIN_ROLE to Admin (governance) by the AmenaRoles constructor)
+Saved deployments\besu.json
+=> exit 0, 20813 ms elapsed
+
+$ npx hardhat run scripts/demo.ts --network besu
+================================================================================
+ AMENA - every dinar, traced
+ Demo: pay a supplier only after verified delivery (2,500 TND food parcels)
+ Network: besu (chainId 2026) - 4-validator Hyperledger Besu QBFT network (NGO A, NGO B, bank, regulator)
+================================================================================
+Using deployment from deployments\besu.json (2026-12-05T23:15:13.509Z)
+
+Order value 2500.0 TND > controller threshold 1000.0 TND -> controller co-signature required.
+
+[ 1] NGO A finance officer (0x3C44Cd…)
+     action : createOrder(campaign, allocation, supplier, rep, 2500.0 TND, itemsHash)
+     tx     : 0x3fca64e137c097cc6c4d53a4f0e9876170d8b21f5a6049e8544f73b0563222b3  (block 15)
+     block  : proposed by validator Regulator (0xe6859c1f…)
+     gas    : 260224   confirmation: 319.4 ms (Besu QBFT)
+     result : SUCCESS - OrderIssued(1, 0x73478e3d8e, 0xd6bf282f27, 0x9965507D1a, 2500000)
+
+[ 2] Supplier (0x996550…)
+     action : acceptOrder(#1)
+     tx     : 0x60b1d0ef18861f7ede9541f7a2c34e6fe9b8a39f60226b7c512ee2e45a6dbdca  (block 16)
+     block  : proposed by validator NGO A (0x2189cfe0…)
+     gas    : 37984   confirmation: 1994.6 ms (Besu QBFT)
+     result : SUCCESS - OrderAccepted(1)
+
+[ 3] Supplier (0x996550…)
+     action : submitDeliveryReceipt(#1, receiptHash)
+     tx     : 0x0753b7639cbca3e644a2c9643f7d4ec019b68a1b6fbd75ffd40131e035bd1635  (block 17)
+     block  : proposed by validator NGO B (0x48d71959…)
+     gas    : 80182   confirmation: 1921.9 ms (Besu QBFT)
+     result : SUCCESS - DeliveryReceiptSubmitted(1, 0x42abb45d81)
+
+[ 4] NGO A finance officer (0x3C44Cd…)
+     action : requestPayment(#1)  <-- BEFORE the representative co-signed
+     tx     : 0x44c251ff2b2256161992e3a6d9bdfaa17caf24fc6b6e0421607fcc24e85145a4  (block 18)
+     block  : proposed by validator Partner bank (0xe573c800…)
+     gas    : 32667   confirmation: 1970.7 ms (Besu QBFT)
+     result : REJECTED by the contract - revert OrderNotPayable(1); status 0 (no state change)
+
+[ 5] Beneficiary representative (0x976EA7…)
+     action : confirmDelivery(#1)  - co-signs the receipt
+     tx     : 0x57549992d59d5a03e2b8501c6e977c2c3da60359f7aaa053809d728dd55394c3  (block 19)
+     block  : proposed by validator Regulator (0xe6859c1f…)
+     gas    : 43411   confirmation: 1976.8 ms (Besu QBFT)
+     result : SUCCESS - DeliveryConfirmed(1, 0x976EA74026)
+
+[ 6] Supplier (0x996550…)
+     action : submitInvoice(#1, invoiceHash)
+     tx     : 0xb375444a503e01afdc2231c27ab8c4351891aa4f7d717ffc3252f251ed7cf30a  (block 20)
+     block  : proposed by validator NGO A (0x2189cfe0…)
+     gas    : 61137   confirmation: 2057.3 ms (Besu QBFT)
+     result : SUCCESS - InvoiceSubmitted(1, 0xbc0a2bd31b)
+
+[ 7] NGO A finance officer (0x3C44Cd…)
+     action : verifyInvoice(#1)
+     tx     : 0x9839297a8b92194ce94b2ded682a58bec243d937e43e6bcde28b7e8dbcea61d4  (block 21)
+     block  : proposed by validator NGO B (0x48d71959…)
+     gas    : 36166   confirmation: 2004.5 ms (Besu QBFT)
+     result : SUCCESS - InvoiceVerified(1, 0x3C44CdDdB6)
+
+[ 8] NGO A finance officer (0x3C44Cd…)
+     action : requestPayment(#1)
+     tx     : 0x1eb37f3816d4781d85026fc7a0fdf758cb26bf94e9d5c75814781469680a13fc  (block 22)
+     block  : proposed by validator Partner bank (0xe573c800…)
+     gas    : 247132   confirmation: 1939.9 ms (Besu QBFT)
+     result : SUCCESS - PaymentRequested(1, 1, 0x9965507D1a, 2500000, 0x3C44CdDdB6)
+
+[ 9] NGO A treasurer (0x90F79b…)
+     action : approveAsTreasurer(#1)
+     tx     : 0x4af296982892d29f3513ab2238f69bbd00bbdf47565aa93b3c689ef097bec36e  (block 23)
+     block  : proposed by validator Regulator (0xe6859c1f…)
+     gas    : 60371   confirmation: 2059.0 ms (Besu QBFT)
+     result : SUCCESS - PaymentApproved(1, 0x90F79bf6EB, TREASURER_ROLE)
+
+[10] Independent controller (0x15d34A…)
+     action : approveAsController(#1)
+     tx     : 0xc881d459acf0e95843561bd1c2e6a5c558cec0763fdd4ed2517331120ea234e9  (block 24)
+     block  : proposed by validator NGO A (0x2189cfe0…)
+     gas    : 64817   confirmation: 1929.5 ms (Besu QBFT)
+     result : SUCCESS - PaymentApproved(1, 0x15d34AAf54, CONTROLLER_ROLE); PaymentFullyApproved(1)
+
+     ... the partner bank makes the real TND transfer in its own system (off-chain) ...
+
+[11] Partner bank (0x709979…)
+     action : settlePayment(#1, bankReferenceHash)
+     tx     : 0x782f348211b0090ba82ce2d3c1a07fb93eae371b6558bf250266ba9816e2d1aa  (block 25)
+     block  : proposed by validator NGO B (0x48d71959…)
+     gas    : 63913   confirmation: 1956.6 ms (Besu QBFT)
+     result : SUCCESS - PaymentSettled(1, 0xeac8f15481)
+
+--------------------------------------------------------------------------------
+ Final state (read from the ledger)
+--------------------------------------------------------------------------------
+ Order   #1: status Delivered, receipt Verified, invoice Verified, amount 2500.0 TND
+ Payment #1: status Settled, amount 2500.0 TND, needsController true
+   requested by 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC, treasurer 0x90F79bf6EB2c4f870365E785982E1f101E93b906, controller 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65
+   bank reference hash 0xeac8f154810a10b973fca1b8796d6fcc4f68546dda062f5e941b7bb57d0ddf3b
+
+--------------------------------------------------------------------------------
+ Summary
+--------------------------------------------------------------------------------
+ Successful transactions (order -> settlement): 10
+ Rejected attempts mined with status 0:          1
+ Gas used by the successful transactions:        955337
+ Confirmation time, Besu QBFT (ms):              min 319.4, median 1966.7, mean 1815.9, max 2059.0 (n=10)
+ NOTE: 4 validators in Docker on ONE machine (no real network latency); QBFT block period 2 s.
+
+ step | actor                      | gas     | ms      | block | result   | proposer                    | tx hash
+    1 | NGO A finance officer      |  260224 |   319.4 |    15 | success  | Regulator (0xe6859c1f…)     | 0x3fca64e137c097cc6c4d53a4f0e9876170d8b21f5a6049e8544f73b0563222b3
+    2 | Supplier                   |   37984 |  1994.6 |    16 | success  | NGO A (0x2189cfe0…)         | 0x60b1d0ef18861f7ede9541f7a2c34e6fe9b8a39f60226b7c512ee2e45a6dbdca
+    3 | Supplier                   |   80182 |  1921.9 |    17 | success  | NGO B (0x48d71959…)         | 0x0753b7639cbca3e644a2c9643f7d4ec019b68a1b6fbd75ffd40131e035bd1635
+    4 | NGO A finance officer      |   32667 |  1970.7 |    18 | REJECTED | Partner bank (0xe573c800…)  | 0x44c251ff2b2256161992e3a6d9bdfaa17caf24fc6b6e0421607fcc24e85145a4
+    5 | Beneficiary representative |   43411 |  1976.8 |    19 | success  | Regulator (0xe6859c1f…)     | 0x57549992d59d5a03e2b8501c6e977c2c3da60359f7aaa053809d728dd55394c3
+    6 | Supplier                   |   61137 |  2057.3 |    20 | success  | NGO A (0x2189cfe0…)         | 0xb375444a503e01afdc2231c27ab8c4351891aa4f7d717ffc3252f251ed7cf30a
+    7 | NGO A finance officer      |   36166 |  2004.5 |    21 | success  | NGO B (0x48d71959…)         | 0x9839297a8b92194ce94b2ded682a58bec243d937e43e6bcde28b7e8dbcea61d4
+    8 | NGO A finance officer      |  247132 |  1939.9 |    22 | success  | Partner bank (0xe573c800…)  | 0x1eb37f3816d4781d85026fc7a0fdf758cb26bf94e9d5c75814781469680a13fc
+    9 | NGO A treasurer            |   60371 |  2059.0 |    23 | success  | Regulator (0xe6859c1f…)     | 0x4af296982892d29f3513ab2238f69bbd00bbdf47565aa93b3c689ef097bec36e
+   10 | Independent controller     |   64817 |  1929.5 |    24 | success  | NGO A (0x2189cfe0…)         | 0xc881d459acf0e95843561bd1c2e6a5c558cec0763fdd4ed2517331120ea234e9
+   11 | Partner bank               |   63913 |  1956.6 |    25 | success  | NGO B (0x48d71959…)         | 0x782f348211b0090ba82ce2d3c1a07fb93eae371b6558bf250266ba9816e2d1aa
+=> exit 0, 23507 ms elapsed
+
+$ docker stop amena-ngo-b
+amena-ngo-b
+=> exit 0, 2481 ms elapsed
+
+$ docker ps --filter name=amena- --format table {{.Names}}\t{{.Status}}
+NAMES             STATUS
+amena-ngo-a       Up About a minute (healthy)
+amena-bank        Up About a minute (healthy)
+amena-regulator   Up About a minute (healthy)
+=> exit 0, 435 ms elapsed
+
+$ MODE=send N=3 TIMEOUT=30 npx hardhat run scripts/besu-probe.ts --network besu
+[23:15:49] tx 1/3 COMMITTED in block #29 after 5552 ms, proposer Partner bank (0xe573c800…)  0x7b913f9dce2d8500d889fca1c872bc93c0c12df056d6cd00138a168f48b9bebf
+[23:15:51] tx 2/3 COMMITTED in block #30 after 1935 ms, proposer Regulator (0xe6859c1f…)  0xb94e8c23537d810cdb97fd8190a3bb0cc4da5ef5b3fc226a1ba1d7b2a89ff5f6
+[23:15:53] tx 3/3 COMMITTED in block #31 after 2058 ms, proposer NGO A (0x2189cfe0…)  0x799722c01651d85c286895e7ec03b408d6e4075f35117cf6122ede879fabb853
+=> 3/3 transactions committed
+=> exit 0, 12910 ms elapsed
+
+$ docker start amena-ngo-b
+amena-ngo-b
+=> exit 0, 474 ms elapsed
+
+$ MODE=watch SECONDS=10 npx hardhat run scripts/besu-probe.ts --network besu
+[23:15:58] head block #31 (age 6s) last proposer NGO A (0x2189cfe0…)
+[23:16:00] head block #32 (age 2s) last proposer Partner bank (0xe573c800…)
+[23:16:02] head block #33 (age 2s) last proposer Regulator (0xe6859c1f…)
+[23:16:04] head block #34 (age 2s) last proposer NGO A (0x2189cfe0…)
+[23:16:06] head block #34 (age 4s) last proposer NGO A (0x2189cfe0…)
+=> 3 new blocks in 10 s (#31 -> #34)
+=> exit 0, 13237 ms elapsed
+
+$ MODE=status npx hardhat run scripts/besu-probe.ts --network besu
+[23:16:10] head block #35 (produced 1s ago), NGO A peers: 3, validators: 4
+=> exit 0, 3323 ms elapsed

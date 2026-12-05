@@ -93,6 +93,8 @@ amena-chain/
 │   ├── ARCHITECTURE.md   reference design (participants, assets, contracts, diagrams, justifications)
 │   ├── BESU.md           how to run the federated Besu network, troubleshooting
 │   ├── AUDIT.md          security audit of v1 and fixes in v2
+│   ├── report/           final report (Word + PDF) and its source and build script
+│   ├── presentation/     pitch slides (PowerPoint + PDF), speakers, demo script, Q&A
 │   ├── results/          raw outputs: tests, security, gas, coverage, demo (Hardhat + Besu), kpis.md, besu-kpis.md
 │   ├── Part1_*.pdf, Part2_*.pdf, assignment.txt
 ├── hardhat.config.ts     Solidity version, gas reporter, "besu" network
@@ -204,6 +206,7 @@ From [docs/results/kpis.md](docs/results/kpis.md) and [docs/results/besu-kpis.md
 - [docs/BESU.md](docs/BESU.md): the federated Besu QBFT network: what, why, how to run, troubleshooting.
 - [docs/results/kpis.md](docs/results/kpis.md) and [docs/results/besu-kpis.md](docs/results/besu-kpis.md): Phase 3 evaluation (Hardhat and Besu).
 - [docs/report/](docs/report/): final report (`AMENA_Report.docx`, `AMENA_Report.pdf`), built from `report.md` with `cd docs/report && npm install && npm run build`.
+- [docs/presentation/](docs/presentation/): Monday pitch. Slides (`AMENA_Presentation.pptx`, `.pdf`; 14 slides with speaker notes, built with `cd docs/presentation && npm install && npm run build`), [SPEAKERS.md](docs/presentation/SPEAKERS.md) (who presents what), [DEMO_SCRIPT.md](docs/presentation/DEMO_SCRIPT.md) (5-minute live demo on Besu, with backup plan) and [QA.md](docs/presentation/QA.md) (25 likely questions).
 - [TEAM.md](TEAM.md): team roles and Git workflow.
 
 ## Team

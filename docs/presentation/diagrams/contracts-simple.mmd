@@ -1,0 +1,26 @@
+flowchart LR
+    FO[NGO finance officer]
+    SU[Supplier]
+    BR[Beneficiary rep]
+    CT[Independent controller]
+    TR[NGO treasurer]
+    BK[Partner bank]
+    AD[Admin / governance]
+    P["<b>AmenaProcurement</b><br/>orders, receipt, invoice"]
+    PAY["<b>AmenaPayments</b><br/>request, approve, settle"]
+    R["<b>AmenaRoles</b><br/>who may do what"]
+    FO --> P
+    SU --> P
+    BR --> P
+    CT --> P
+    FO --> PAY
+    TR --> PAY
+    CT --> PAY
+    BK --> PAY
+    BK -- suppliers --> R
+    AD -- roles --> R
+    PAY -. "isPayable / getOrder" .-> P
+    P -. hasRole .-> R
+    PAY -. hasRole .-> R
+    classDef c fill:#14213D,color:#ffffff,stroke:#14213D;
+    class P,PAY,R c;
