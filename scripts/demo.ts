@@ -4,6 +4,7 @@ import { ethers, network } from "hardhat";
 import type { ContractTransactionResponse, Interface, TransactionReceipt } from "ethers";
 import type { AmenaPayments, AmenaProcurement, AmenaRoles } from "../typechain-types";
 import { ACTOR_LABELS, type ActorKey, deployAmena } from "./deploy";
+import { loadValidators, proposerOf, stats, waitForReceipt } from "./lib/chain";
 
 /**
  * Live demo of the scenario "pay a supplier only after verified delivery"
@@ -13,8 +14,10 @@ import { ACTOR_LABELS, type ActorKey, deployAmena } from "./deploy";
  * Uses deployments/<network>.json written by scripts/deploy.ts, or deploys if missing.
  * Prints for each step: who acts, what happens, transaction hash, gas used, result.
  * "Confirmation time" is the wall-clock time from sending the transaction to receiving
- * its receipt on the local Hardhat node (automine: one block per transaction). It is NOT
- * a measurement of Besu/QBFT consensus performance.
+ * its receipt (receipt polled every 100 ms):
+ *  - on Hardhat (localhost): automine, one block per transaction - NOT consensus performance;
+ *  - on Besu (--network besu): the transaction is final when a QBFT block containing it is
+ *    committed by 3 of the 4 validators (block period 2 s). The proposer is printed.
  */
 
 const sha = (s: string) => ethers.sha256(ethers.toUtf8Bytes(s));
@@ -24,15 +27,23 @@ const ORDER_STATUS = ["Issued", "Accepted", "Delivered", "Cancelled"];
 const EVIDENCE_STATUS = ["None", "Submitted", "Verified", "Disputed", "Rejected"];
 const PAYMENT_STATUS = ["Requested", "Approved", "Settled", "Rejected"];
 
-type Row = { step: number; actor: string; action: string; hash: string; gasUsed: bigint; ms: number; ok: boolean };
+type Row = {
+  step: number; actor: string; action: string; hash: string; block: number | null; proposer: string;
+  gasUsed: bigint; ms: number; ok: boolean;
+};
 const rows: Row[] = [];
 
 async function main() {
   const net = await ethers.provider.getNetwork();
+  const validators = loadValidators();
+  const isBesu = network.name === "besu";
+  const timingLabel = isBesu ? "Besu QBFT" : "Hardhat automine";
   console.log("================================================================================");
   console.log(" AMENA - every dinar, traced");
   console.log(" Demo: pay a supplier only after verified delivery (2,500 TND food parcels)");
-  console.log(` Network: ${network.name} (chainId ${net.chainId}) - local Hardhat node, automine`);
+  console.log(isBesu
+    ? ` Network: besu (chainId ${net.chainId}) - 4-validator Hyperledger Besu QBFT network (NGO A, NGO B, bank, regulator)`
+    : ` Network: ${network.name} (chainId ${net.chainId}) - local Hardhat node, automine`);
   console.log("================================================================================");
 
   const { roles, procurement, payments, actors } = await load();
@@ -45,14 +56,17 @@ async function main() {
     step++;
     const t0 = performance.now();
     const tx = await txp;
-    const rc = (await tx.wait()) as TransactionReceipt;
+    const rc = await waitForReceipt(tx.hash);
     const ms = performance.now() - t0;
+    if (!rc || rc.status !== 1) throw new Error(`${action}: failed or not confirmed (${tx.hash})`);
+    const proposer = isBesu ? await proposerOf(rc.blockNumber, validators) : "";
     console.log(`\n[${String(step).padStart(2)}] ${who(k)}`);
     console.log(`     action : ${action}`);
     console.log(`     tx     : ${rc.hash}  (block ${rc.blockNumber})`);
-    console.log(`     gas    : ${rc.gasUsed}   confirmation: ${ms.toFixed(1)} ms (Hardhat automine)`);
+    if (isBesu) console.log(`     block  : proposed by validator ${proposer}`);
+    console.log(`     gas    : ${rc.gasUsed}   confirmation: ${ms.toFixed(1)} ms (${timingLabel})`);
     console.log(`     result : SUCCESS - ${events(rc, ifaces).join("; ")}`);
-    rows.push({ step, actor: ACTOR_LABELS[k], action, hash: rc.hash, gasUsed: rc.gasUsed, ms, ok: true });
+    rows.push({ step, actor: ACTOR_LABELS[k], action, hash: rc.hash, block: rc.blockNumber, proposer, gasUsed: rc.gasUsed, ms, ok: true });
     return rc;
   }
 
@@ -81,7 +95,6 @@ async function main() {
     try {
       const tx = await contract.connect(actors[k])[fn](...args, { gasLimit: 300_000 });
       hash = tx.hash;
-      await tx.wait();
     } catch {
       /* expected: reverted */
     }
@@ -93,14 +106,16 @@ async function main() {
         : undefined;
       hash = mined?.hash;
     }
-    const rc = hash ? await ethers.provider.getTransactionReceipt(hash) : null;
+    const rc = hash ? await waitForReceipt(hash) : null;
     const ms = performance.now() - t0;
+    const proposer = isBesu && rc ? await proposerOf(rc.blockNumber, validators) : "";
     console.log(`\n[${String(step).padStart(2)}] ${who(k)}`);
     console.log(`     action : ${action}`);
     console.log(`     tx     : ${hash ?? "(not mined)"}  (block ${rc?.blockNumber ?? "-"})`);
-    console.log(`     gas    : ${rc?.gasUsed}   confirmation: ${ms.toFixed(1)} ms (Hardhat automine)`);
+    if (isBesu) console.log(`     block  : proposed by validator ${proposer}`);
+    console.log(`     gas    : ${rc?.gasUsed}   confirmation: ${ms.toFixed(1)} ms (${timingLabel})`);
     console.log(`     result : REJECTED by the contract - revert ${reason}; status ${rc?.status} (no state change)`);
-    rows.push({ step, actor: ACTOR_LABELS[k], action, hash: hash ?? "(not mined)", gasUsed: rc?.gasUsed ?? 0n, ms, ok: false });
+    rows.push({ step, actor: ACTOR_LABELS[k], action, hash: hash ?? "(not mined)", block: rc?.blockNumber ?? null, proposer, gasUsed: rc?.gasUsed ?? 0n, ms, ok: false });
   }
 
   // ------------------------------------------------------------------ scenario
@@ -153,12 +168,15 @@ async function main() {
   console.log(` Successful transactions (order -> settlement): ${okRows.length}`);
   console.log(` Rejected attempts mined with status 0:          ${rows.length - okRows.length}`);
   console.log(` Gas used by the successful transactions:        ${totalGas}`);
-  console.log(` Confirmation time, Hardhat automine (ms):       min ${Math.min(...times).toFixed(1)}, ` +
-    `mean ${(times.reduce((a, b) => a + b, 0) / times.length).toFixed(1)}, max ${Math.max(...times).toFixed(1)}`);
-  console.log(" NOTE: local automine timing, not Besu/QBFT consensus performance (not measured).");
-  console.log("\n step | actor                      | gas     | ms     | result   | tx hash");
+  const st = stats(times);
+  console.log(` Confirmation time, ${timingLabel} (ms): `.padEnd(49) +
+    `min ${st.min.toFixed(1)}, median ${st.median.toFixed(1)}, mean ${st.mean.toFixed(1)}, max ${st.max.toFixed(1)} (n=${st.n})`);
+  console.log(isBesu
+    ? " NOTE: 4 validators in Docker on ONE machine (no real network latency); QBFT block period 2 s."
+    : " NOTE: local automine timing, not Besu/QBFT consensus performance.");
+  console.log(`\n step | actor                      | gas     | ms      | block | result   | ${isBesu ? "proposer                    | " : ""}tx hash`);
   for (const r of rows) {
-    console.log(` ${String(r.step).padStart(4)} | ${r.actor.padEnd(26)} | ${String(r.gasUsed).padStart(7)} | ${r.ms.toFixed(1).padStart(6)} | ${(r.ok ? "success" : "REJECTED").padEnd(8)} | ${r.hash}`);
+    console.log(` ${String(r.step).padStart(4)} | ${r.actor.padEnd(26)} | ${String(r.gasUsed).padStart(7)} | ${r.ms.toFixed(1).padStart(7)} | ${String(r.block ?? "-").padStart(5)} | ${(r.ok ? "success" : "REJECTED").padEnd(8)} | ${isBesu ? r.proposer.padEnd(27) + " | " : ""}${r.hash}`);
   }
 }
 

@@ -12,7 +12,10 @@
     "deploy": "hardhat run scripts/deploy.ts --network localhost",
     "demo": "hardhat run scripts/demo.ts --network localhost",
     "measure": "hardhat run scripts/measure.ts",
-    "coverage": "hardhat coverage"
+    "coverage": "hardhat coverage",
+    "besu:deploy": "hardhat run scripts/deploy.ts --network besu",
+    "besu:demo": "hardhat run scripts/demo.ts --network besu",
+    "besu:measure": "hardhat run scripts/besu-measure.ts --network besu"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-chai-matchers": "2.1.2",

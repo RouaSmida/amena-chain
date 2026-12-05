@@ -1,0 +1,71 @@
+# AMENA - 4-validator Hyperledger Besu network with QBFT consensus.
+# NGO A, NGO B, partner bank and regulator each run one validator.
+# Only NGO A exposes JSON-RPC to the host (127.0.0.1:8545).
+# Generated files (genesis, node keys, allowlist) are created by start.sh in ./generated.
+name: amena-besu
+
+x-besu-node: &besu-node
+  image: hyperledger/besu:26.11.3
+  restart: "no"
+  volumes:
+    - ./generated:/config:ro
+    - ./config.toml:/besu/config.toml:ro
+
+services:
+  ngo-a:
+    <<: *besu-node
+    container_name: amena-ngo-a
+    command:
+      - --config-file=/besu/config.toml
+      - --node-private-key-file=/config/nodes/ngo-a/key
+      - --p2p-host=172.31.226.11
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --rpc-http-api=ETH,NET,WEB3,QBFT,PERM,ADMIN,TXPOOL
+      - --rpc-http-cors-origins=*
+    ports:
+      - "127.0.0.1:8545:8545"
+    networks:
+      amena:
+        ipv4_address: 172.31.226.11
+
+  ngo-b:
+    <<: *besu-node
+    container_name: amena-ngo-b
+    command:
+      - --config-file=/besu/config.toml
+      - --node-private-key-file=/config/nodes/ngo-b/key
+      - --p2p-host=172.31.226.12
+    networks:
+      amena:
+        ipv4_address: 172.31.226.12
+
+  bank:
+    <<: *besu-node
+    container_name: amena-bank
+    command:
+      - --config-file=/besu/config.toml
+      - --node-private-key-file=/config/nodes/bank/key
+      - --p2p-host=172.31.226.13
+    networks:
+      amena:
+        ipv4_address: 172.31.226.13
+
+  regulator:
+    <<: *besu-node
+    container_name: amena-regulator
+    command:
+      - --config-file=/besu/config.toml
+      - --node-private-key-file=/config/nodes/regulator/key
+      - --p2p-host=172.31.226.14
+    networks:
+      amena:
+        ipv4_address: 172.31.226.14
+
+networks:
+  amena:
+    name: amena-besu-net
+    ipam:
+      config:
+        - subnet: 172.31.226.0/24

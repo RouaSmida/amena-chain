@@ -6,3 +6,4 @@ coverage/
 coverage.json
 deployments/
 .env
+besu/generated/

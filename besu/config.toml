@@ -1,0 +1,20 @@
+# Settings shared by the 4 AMENA validator nodes (per-node flags are in docker-compose.yml).
+genesis-file="/config/genesis.json"
+data-path="/opt/besu/data"
+
+# No cryptocurrency: transactions are free.
+min-gas-price=0
+tx-pool-min-gas-price=0
+
+# Networking: no public discovery; connect only to the 4 known nodes.
+p2p-port=30303
+discovery-enabled=false
+static-nodes-file="/config/static-nodes.json"
+
+# Permissioned network: only the 4 allowlisted enodes may connect.
+permissions-nodes-config-file-enabled=true
+permissions-nodes-config-file="/config/permissions_config.toml"
+
+revert-reason-enabled=true
+host-allowlist=["*"]
+logging="INFO"
