@@ -468,7 +468,7 @@ amena-chain/
     ├── assignment.txt        # assignment text (3 phases, deliverables)
     ├── Part1_Blockchain_Project_Revised_Ideation.pdf
     ├── Part2_Project_Definition.pdf
-    └── report/               # AMENA_Report.docx + AMENA_Report.pdf
+    └── report/               # report.md (source), build.js (-> AMENA_Report.docx + .pdf), diagrams/
 ```
 
 ---
@@ -484,7 +484,7 @@ amena-chain/
 | 4 | `scenario.test.ts` + `scripts/demo.ts` reproducing §5, including the reverted attempt | Claude + Rooya | Demo runs from a clean clone |
 | 5 | Measure KPIs: gas per function, gas per full flow, line and branch coverage, rules covered by tests, tx count per payment | Ghaith (Claude runs the tools) | Raw output in `docs/results/` |
 | 6 | README (setup, test, demo) + TEAM.md | Claude + Roua | A teammate follows the README successfully |
-| 7 | Report (Word): Phase 1 design (§1–2, §6.1), Phase 2 framework study + implementation (§3–5, §6.2–6.3, changes since Part 2), Phase 3 KPIs + results + limitations; export to PDF | Roua (Claude drafts) | `.docx` + `.pdf` in `docs/report/` |
+| 7 | ~~Report (Word):~~ Phase 1 design (§1–2, §6.1), Phase 2 framework study + implementation (§3–5, §6.2–6.3, changes since Part 2), Phase 3 KPIs + results + limitations; export to PDF | Roua (Claude drafts) | Done 6 Dec: `docs/report/` (AI cross-check section still to fill) |
 | 7b | ~~Federated deployment: 4-validator Besu QBFT network in Docker, same contracts deployed, Besu KPIs and fault test~~ | Claude (Koussay re-runs) | Done 6 Dec: `docs/results/besu-kpis.md` |
 | 8 | Push to GitHub (`RouaSmida/amena-chain`), final consistency check across code, README and report | Roua | Tag `v1.0-submission` |
 

@@ -1,0 +1,6 @@
+flowchart LR
+    S(( )) -- "createOrder<br/>(finance officer)" --> I[Issued]
+    I -- "acceptOrder<br/>(supplier)" --> A[Accepted]
+    A -- "receipt Verified<br/>(rep co-signs, or controller<br/>accepts the dispute)" --> D[Delivered]
+    I -- cancelOrder --> C[Cancelled]
+    A -- cancelOrder --> C

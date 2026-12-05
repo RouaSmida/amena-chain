@@ -1,0 +1,6 @@
+flowchart LR
+    S(( )) -- "requestPayment<br/>(order payable)" --> R[Requested]
+    R -- "treasurer<br/>(+ controller if > 1,000 TND)" --> A[Approved]
+    A -- "settlePayment<br/>(bank)" --> T[Settled]
+    R -- "reject: treasurer /<br/>controller / bank" --> X[Rejected]
+    A -- "reject: bank" --> X

@@ -7,3 +7,4 @@ coverage.json
 deployments/
 .env
 besu/generated/
+docs/report/.puppeteer-config.json

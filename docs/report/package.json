@@ -1,0 +1,14 @@
+{
+  "name": "amena-report",
+  "private": true,
+  "description": "Builds docs/report/AMENA_Report.docx and .pdf from report.md",
+  "scripts": {
+    "diagrams": "node build.js --diagrams-only",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "11.17.1",
+    "docx": "9.16.2",
+    "marked": "15.0.12"
+  }
+}

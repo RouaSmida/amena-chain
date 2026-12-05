@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph M["Business network members (each runs a validator node and takes part in governance)"]
+        direction LR
+        NA["NGO A<br/>finance officer, treasurer"]
+        NB["NGO B<br/>finance officer, treasurer"]
+        BK["Partner bank<br/>settles payments,<br/>approves suppliers"]
+        RG["Regulator<br/>admits members,<br/>issues identities"]
+    end
+    L[("Shared ledger: QBFT, 4 validators")]
+    NA & NB & BK & RG --- L
+    subgraph C["Independent control functions"]
+        direction TB
+        CT["Independent controller<br/>co-signs > 1,000 TND,<br/>resolves disputes"]
+        AU["Auditor<br/>reads the trail,<br/>publishes attestations"]
+    end
+    subgraph U["Application users (no node, no governance)"]
+        direction TB
+        DO["Donors"]
+        SU["Suppliers"]
+        BR["Beneficiary representatives"]
+        PU["General public (read only)"]
+    end
+    L -. "accounts with roles" .- C
+    L -. "accounts with roles" .- U

@@ -1,0 +1,22 @@
+flowchart TB
+    SRC["Same Solidity sources<br/>solc 0.8.28, EVM paris<br/>AmenaRoles, AmenaProcurement, AmenaPayments"]
+    subgraph HH["Environment A: Hardhat (tests and audit)"]
+        T["127 tests, 33 attack cases<br/>coverage, gas report"]
+        HN["In-process EVM<br/>automine, no consensus"]
+        T --> HN
+    end
+    subgraph BE["Environment B: Besu QBFT (federated deployment), Docker on one laptop"]
+        direction TB
+        V1["NGO A validator<br/>JSON-RPC 127.0.0.1:8545"]
+        V2["NGO B validator"]
+        V3["Partner bank validator"]
+        V4["Regulator validator"]
+        V1 <--> V2
+        V1 <--> V3
+        V1 <--> V4
+        V2 <--> V3
+        V2 <--> V4
+        V3 <--> V4
+    end
+    SRC --> HH
+    SRC -- "deploy.ts / demo.ts --network besu" --> V1

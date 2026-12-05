@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph Users["Accounts (pseudonymous addresses)"]
+        FO[NGO finance officer]
+        TR[NGO treasurer]
+        CT[Independent controller]
+        SU[Supplier]
+        BR[Beneficiary rep]
+        BK[Partner bank]
+        AD[Admin / governance]
+    end
+    subgraph Chain["Smart contracts"]
+        R["AmenaRoles<br/>who may do what"]
+        P["AmenaProcurement<br/>orders, receipt, dispute, invoice"]
+        PAY["AmenaPayments<br/>request, approve, reject, settle"]
+    end
+    AD -- grant / revoke roles --> R
+    BK -- approve / suspend supplier --> R
+    FO -- createOrder / cancelOrder / verifyInvoice / rejectInvoice --> P
+    SU -- acceptOrder / submitDeliveryReceipt / submitInvoice --> P
+    BR -- confirmDelivery / disputeDelivery --> P
+    CT -- resolveDispute --> P
+    FO -- requestPayment --> PAY
+    TR -- approveAsTreasurer / reject --> PAY
+    CT -- approveAsController / reject --> PAY
+    BK -- settlePayment / reject --> PAY
+    P -. hasRole .-> R
+    PAY -. hasRole .-> R
+    PAY -. isPayable / getOrder .-> P
+    OFF[("Off-chain storage<br/>items list, receipts, invoices,<br/>bank statements")]
+    OFF -. SHA-256 hash only .-> P
+    OFF -. SHA-256 hash only .-> PAY

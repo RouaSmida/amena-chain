@@ -203,6 +203,7 @@ From [docs/results/kpis.md](docs/results/kpis.md) and [docs/results/besu-kpis.md
 - [docs/AUDIT.md](docs/AUDIT.md): security audit, fixes, and the prompt for the cross-check with ChatGPT, Gemini and Copilot.
 - [docs/BESU.md](docs/BESU.md): the federated Besu QBFT network: what, why, how to run, troubleshooting.
 - [docs/results/kpis.md](docs/results/kpis.md) and [docs/results/besu-kpis.md](docs/results/besu-kpis.md): Phase 3 evaluation (Hardhat and Besu).
+- [docs/report/](docs/report/): final report (`AMENA_Report.docx`, `AMENA_Report.pdf`), built from `report.md` with `cd docs/report && npm install && npm run build`.
 - [TEAM.md](TEAM.md): team roles and Git workflow.
 
 ## Team
