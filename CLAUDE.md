@@ -1,7 +1,7 @@
 # CLAUDE.md — AMENA ("every dinar, traced")
 
 University blockchain project. Due **6 December 2026**; pitch on Monday.
-Team of 4: Ghaith, Koussay, Roua, Rooya.
+Team of 4: Roua Smida, Koussay, Rooya Jelassi, Ghaith (roles and branches in TEAM.md).
 The reference design is **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ## Working rules (mandatory)
