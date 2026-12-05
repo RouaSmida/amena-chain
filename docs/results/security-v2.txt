@@ -1,0 +1,47 @@
+AMENA - unauthorized-operation suite (test/security.test.ts) against contracts v2
+contracts/ = v2 (committed right after as tag v2-after-audit)
+Command: npx hardhat test test/security.test.ts
+Date: 2026-12-05 21:38 UTC
+------------------------------------------------------------------------
+
+
+  Unauthorized operations (must all be rejected)
+    ✔ W01 rejects: outsider issues a purchase order (521ms)
+    ✔ W02 rejects: another supplier accepts the order
+    ✔ W03 rejects: treasurer cancels an order
+    ✔ W04 rejects: another supplier submits the delivery receipt
+    ✔ W05 rejects: a different representative confirms the delivery
+    ✔ W06 rejects: supplier disputes (or confirms) its own delivery
+    ✔ W07 rejects: finance officer resolves a dispute
+    ✔ W08 rejects: another supplier submits the invoice
+    ✔ W09 rejects: supplier verifies its own invoice
+    ✔ W10 rejects: supplier rejects an invoice
+    ✔ W11 rejects: treasurer requests a payment
+    ✔ W12 rejects: finance officer (no treasurer role) approves as treasurer
+    ✔ W13 rejects: treasurer approves as controller
+    ✔ W14 rejects: supplier rejects a payment
+    ✔ W15 rejects: treasurer settles a payment
+    ✔ W16 rejects: non-admin grants the treasurer role
+    ✔ W17 rejects: admin approves a supplier (bank-only)
+    ✔ B01 rejects: payment requested before the representative co-signed
+    ✔ B02 rejects: payment requested before the invoice is verified
+    ✔ B03 rejects: requester approves own payment
+    ✔ B04 rejects: payment above 1,000 TND settled without the controller
+    ✔ B05 rejects: same person approves as treasurer and as controller
+    ✔ B06 rejects: second payment for the same order
+    ✔ A01 rejects: [AUD-01] payment requested for a supplier suspended after delivery
+    ✔ A02 rejects: [AUD-01] approved payment settled after the supplier was suspended
+    ✔ A03 rejects: [AUD-01] suspended supplier submits a delivery receipt
+    ✔ A04 rejects: [AUD-01] suspended supplier submits an invoice
+    ✔ A05 rejects: [AUD-03] revoked representative confirms a delivery
+    ✔ A06 rejects: [AUD-02] bank approves itself as a supplier
+    ✔ A07 rejects: [AUD-02] supplier made representative confirms its own delivery
+    ✔ A08 rejects: [AUD-02] finance officer approved as supplier orders from himself
+    ✔ A09 rejects: [AUD-04] admin grants itself the bank role
+    ✔ A10 rejects: [AUD-05] admin renounces the last admin role (governance lost)
+
+
+  33 passing (750ms)
+
+------------------------------------------------------------------------
+exit code: 0

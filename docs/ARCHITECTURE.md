@@ -3,7 +3,7 @@
 > *"Every dinar, traced."* A federated blockchain that traces charity donations in Tunisia, from the donor's payment to the goods delivered to beneficiaries.
 > Formerly "Transparent Charity Donations" ([Part 1](Part1_Blockchain_Project_Revised_Ideation.pdf), [Part 2](Part2_Project_Definition.pdf)).
 
-**Status:** design v2, 5 Dec 2026. Approved by the team, then aligned with Part 2.
+**Status:** design v2, 5 Dec 2026. Approved by the team, then aligned with Part 2. §3.6 added after the security audit of contracts v1 (see [AUDIT.md](AUDIT.md)).
 **This document is the reference.** The code, README and report must match it. If one of them has to change, change this document first.
 
 **Base principles** (Part 2 §1)
@@ -224,6 +224,22 @@ Each row gets at least one negative test.
 | One payment per order | `activePaymentOf[orderId]` |
 | The amount cannot be changed | copied from `totalAmount`; no amount parameter |
 | Only the bank settles, with a bank reference | `settlePayment`: `BANK_ROLE` + `bankReferenceHash ≠ 0` |
+| A suspended supplier is not paid (Part 1 §6, Part 2 §2.4) — *v2* | `requestPayment` and `settlePayment` re-check `SUPPLIER_ROLE` |
+| Suppliers, beneficiary representatives and auditors are independent — *v2* | `AmenaRoles`: these roles cannot be combined with any other role |
+
+### 3.6 Security hardening (contracts v2, after the audit)
+
+The audit of v1 ([AUDIT.md](AUDIT.md)) led to these additional rules. They change no function signature.
+
+| Rule | Contract / function | New error |
+|---|---|---|
+| A role check is repeated at every step, not only when the order is issued: a suspended supplier cannot submit a receipt or invoice, cannot have a payment requested, and cannot be paid; a revoked representative cannot confirm or dispute | `AmenaProcurement.submitDeliveryReceipt`, `submitInvoice`, `confirmDelivery`, `disputeDelivery`; `AmenaPayments.requestPayment`, `settlePayment` | `MissingRole` (procurement), `SupplierSuspended(supplier)` (payments) |
+| **Independent roles are exclusive:** an account holding `SUPPLIER_ROLE`, `BENEFICIARY_REP_ROLE`, `AUDITOR_ROLE` or `ADMIN_ROLE` cannot hold any other role. This prevents a supplier confirming its own delivery, a finance officer ordering from himself, the bank approving itself as supplier, and the admin running a payment alone. NGO and bank roles may still be combined; the per-payment checks (requester ≠ approver, controller ≠ treasurer) still apply. | `AmenaRoles._grantRole` | `RoleConflict(role, existingRole, account)` |
+| The last admin cannot be removed (revoke or renounce), so the network never loses its governance | `AmenaRoles._revokeRole` (keeps an `adminCount`) | `LastAdminCannotBeRemoved()` |
+| No zero address in constructors or role grants; `admin ≠ bank` | all constructors, `AmenaRoles._grantRole` | `ZeroAddress()`, `RoleConflict` |
+| `AmenaPayments` must use the same role registry as `AmenaProcurement` | `AmenaPayments` constructor | `RolesMismatch()` |
+
+**Accepted (not fixed in the prototype):** there is no per-NGO scoping, so a finance officer or treasurer of NGO B can act on NGO A's orders. Fixing this needs an organization model on-chain (`orgOf[account]`, `order.ngo`). It is listed as future work and in AUDIT.md.
 
 ### 3.5 State machines
 

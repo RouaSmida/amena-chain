@@ -11,6 +11,9 @@ import {AmenaProcurement} from "./AmenaProcurement.sol";
 ///         here with the hash of its transfer reference.
 /// @dev Amounts are in millimes. Strictly above CONTROLLER_THRESHOLD (1,000 TND) the
 ///      independent controller must co-sign in addition to the treasurer.
+///      v2 (after audit, see docs/AUDIT.md): a suspended supplier cannot be paid (AUD-01);
+///      constructor rejects zero addresses (AUD-06) and a procurement contract that uses
+///      another role registry (AUD-07).
 contract AmenaPayments {
     uint256 public constant CONTROLLER_THRESHOLD = 1_000_000; // 1,000 TND in millimes
 
@@ -66,6 +69,9 @@ contract AmenaPayments {
     error InvalidPaymentStatus(PaymentStatus current);
     error InvalidInput();
     error PaymentNotFound();
+    error SupplierSuspended(address supplier);
+    error ZeroAddress();
+    error RolesMismatch();
 
     modifier onlyRole(bytes32 role) {
         if (!roles.hasRole(role, msg.sender)) revert MissingRole(role, msg.sender);
@@ -73,8 +79,10 @@ contract AmenaPayments {
     }
 
     constructor(address rolesAddress, address procurementAddress) {
+        if (rolesAddress == address(0) || procurementAddress == address(0)) revert ZeroAddress();
         roles = IAccessControl(rolesAddress);
         procurement = AmenaProcurement(procurementAddress);
+        if (address(procurement.roles()) != rolesAddress) revert RolesMismatch();
     }
 
     /// @notice NGO finance officer requests payment of a delivered order whose invoice is
@@ -85,6 +93,7 @@ contract AmenaPayments {
         if (existing != 0) revert PaymentAlreadyExists(orderId, existing);
 
         AmenaProcurement.PurchaseOrder memory o = procurement.getOrder(orderId);
+        _requireSupplierActive(o.supplier); // AUD-01
 
         paymentId = ++paymentCount;
         Payment storage p = _payments[paymentId];
@@ -159,6 +168,7 @@ contract AmenaPayments {
         Payment storage p = _payment(paymentId);
         if (p.status != PaymentStatus.Approved) revert InvalidPaymentStatus(p.status);
         if (bankReferenceHash == bytes32(0)) revert InvalidInput();
+        _requireSupplierActive(p.supplier); // AUD-01: bank must reject instead
         p.bankReferenceHash = bankReferenceHash;
         p.status = PaymentStatus.Settled;
         emit PaymentSettled(paymentId, bankReferenceHash);
@@ -166,6 +176,10 @@ contract AmenaPayments {
 
     function getPayment(uint256 paymentId) external view returns (Payment memory) {
         return _payment(paymentId);
+    }
+
+    function _requireSupplierActive(address supplier) internal view {
+        if (!roles.hasRole(AmenaRoleIds.SUPPLIER_ROLE, supplier)) revert SupplierSuspended(supplier);
     }
 
     function _tryFinalApproval(uint256 paymentId, Payment storage p) internal {

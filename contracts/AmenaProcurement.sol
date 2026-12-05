@@ -10,6 +10,8 @@ import {AmenaRoleIds} from "./AmenaRoleIds.sol";
 ///         verification by the NGO finance officer.
 /// @dev Amounts are in millimes (1 TND = 1,000 millimes). Documents stay off-chain;
 ///      only their SHA-256 hash is stored.
+///      v2 (after audit, see docs/AUDIT.md): roles are re-checked at every step (AUD-01,
+///      AUD-03) and the constructor rejects a zero address (AUD-06).
 contract AmenaProcurement {
     enum OrderStatus {
         Issued,
@@ -71,13 +73,15 @@ contract AmenaProcurement {
     error InvalidEvidenceStatus(EvidenceStatus current);
     error InvalidInput();
     error OrderNotFound();
+    error ZeroAddress();
 
     modifier onlyRole(bytes32 role) {
-        if (!roles.hasRole(role, msg.sender)) revert MissingRole(role, msg.sender);
+        _requireRole(role, msg.sender);
         _;
     }
 
     constructor(address rolesAddress) {
+        if (rolesAddress == address(0)) revert ZeroAddress();
         roles = IAccessControl(rolesAddress);
     }
 
@@ -124,9 +128,7 @@ contract AmenaProcurement {
         PurchaseOrder storage o = _order(orderId);
         if (msg.sender != o.supplier) revert NotOrderSupplier();
         if (o.status != OrderStatus.Issued) revert InvalidOrderStatus(o.status);
-        if (!roles.hasRole(AmenaRoleIds.SUPPLIER_ROLE, msg.sender)) {
-            revert MissingRole(AmenaRoleIds.SUPPLIER_ROLE, msg.sender);
-        }
+        _requireRole(AmenaRoleIds.SUPPLIER_ROLE, msg.sender);
         o.status = OrderStatus.Accepted;
         emit OrderAccepted(orderId);
     }
@@ -152,6 +154,7 @@ contract AmenaProcurement {
         PurchaseOrder storage o = _order(orderId);
         if (msg.sender != o.supplier) revert NotOrderSupplier();
         if (o.status != OrderStatus.Accepted) revert InvalidOrderStatus(o.status);
+        _requireRole(AmenaRoleIds.SUPPLIER_ROLE, msg.sender); // AUD-01: suspended supplier
         if (o.receiptStatus != EvidenceStatus.None && o.receiptStatus != EvidenceStatus.Rejected) {
             revert InvalidEvidenceStatus(o.receiptStatus);
         }
@@ -166,6 +169,7 @@ contract AmenaProcurement {
     function confirmDelivery(uint256 orderId) external {
         PurchaseOrder storage o = _order(orderId);
         if (msg.sender != o.beneficiaryRep) revert NotOrderBeneficiaryRep();
+        _requireRole(AmenaRoleIds.BENEFICIARY_REP_ROLE, msg.sender); // AUD-03: revoked representative
         if (o.receiptStatus != EvidenceStatus.Submitted) revert InvalidEvidenceStatus(o.receiptStatus);
         o.receiptStatus = EvidenceStatus.Verified;
         o.status = OrderStatus.Delivered;
@@ -176,6 +180,7 @@ contract AmenaProcurement {
     function disputeDelivery(uint256 orderId, bytes32 reasonHash) external {
         PurchaseOrder storage o = _order(orderId);
         if (msg.sender != o.beneficiaryRep) revert NotOrderBeneficiaryRep();
+        _requireRole(AmenaRoleIds.BENEFICIARY_REP_ROLE, msg.sender); // AUD-03
         if (o.receiptStatus != EvidenceStatus.Submitted) revert InvalidEvidenceStatus(o.receiptStatus);
         if (reasonHash == bytes32(0)) revert InvalidInput();
         o.receiptStatus = EvidenceStatus.Disputed;
@@ -204,6 +209,7 @@ contract AmenaProcurement {
         PurchaseOrder storage o = _order(orderId);
         if (msg.sender != o.supplier) revert NotOrderSupplier();
         if (o.status != OrderStatus.Delivered) revert InvalidOrderStatus(o.status);
+        _requireRole(AmenaRoleIds.SUPPLIER_ROLE, msg.sender); // AUD-01: suspended supplier
         if (o.invoiceStatus != EvidenceStatus.None && o.invoiceStatus != EvidenceStatus.Rejected) {
             revert InvalidEvidenceStatus(o.invoiceStatus);
         }
@@ -240,6 +246,10 @@ contract AmenaProcurement {
     function isPayable(uint256 orderId) external view returns (bool) {
         PurchaseOrder storage o = _orders[orderId];
         return o.status == OrderStatus.Delivered && o.invoiceStatus == EvidenceStatus.Verified;
+    }
+
+    function _requireRole(bytes32 role, address account) internal view {
+        if (!roles.hasRole(role, account)) revert MissingRole(role, account);
     }
 
     function _order(uint256 orderId) internal view returns (PurchaseOrder storage o) {

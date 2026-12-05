@@ -1,0 +1,100 @@
+AMENA - unauthorized-operation suite (test/security.test.ts) against contracts v1
+contracts/ identical to tag v1-before-audit (4334ee3); suite written during the audit (step 4)
+Command: npx hardhat test test/security.test.ts
+Date: 2026-12-05 21:34 UTC
+------------------------------------------------------------------------
+
+
+  Unauthorized operations (must all be rejected)
+    ✔ W01 rejects: outsider issues a purchase order (464ms)
+    ✔ W02 rejects: another supplier accepts the order
+    ✔ W03 rejects: treasurer cancels an order
+    ✔ W04 rejects: another supplier submits the delivery receipt
+    ✔ W05 rejects: a different representative confirms the delivery
+    ✔ W06 rejects: supplier disputes (or confirms) its own delivery
+    ✔ W07 rejects: finance officer resolves a dispute
+    ✔ W08 rejects: another supplier submits the invoice
+    ✔ W09 rejects: supplier verifies its own invoice
+    ✔ W10 rejects: supplier rejects an invoice
+    ✔ W11 rejects: treasurer requests a payment
+    ✔ W12 rejects: finance officer (no treasurer role) approves as treasurer
+    ✔ W13 rejects: treasurer approves as controller
+    ✔ W14 rejects: supplier rejects a payment
+    ✔ W15 rejects: treasurer settles a payment
+    ✔ W16 rejects: non-admin grants the treasurer role
+    ✔ W17 rejects: admin approves a supplier (bank-only)
+    ✔ B01 rejects: payment requested before the representative co-signed
+    ✔ B02 rejects: payment requested before the invoice is verified
+    ✔ B03 rejects: requester approves own payment
+    ✔ B04 rejects: payment above 1,000 TND settled without the controller
+    ✔ B05 rejects: same person approves as treasurer and as controller
+    ✔ B06 rejects: second payment for the same order (41ms)
+    1) A01 rejects: [AUD-01] payment requested for a supplier suspended after delivery
+    2) A02 rejects: [AUD-01] approved payment settled after the supplier was suspended
+    3) A03 rejects: [AUD-01] suspended supplier submits a delivery receipt
+    4) A04 rejects: [AUD-01] suspended supplier submits an invoice
+    5) A05 rejects: [AUD-03] revoked representative confirms a delivery
+    6) A06 rejects: [AUD-02] bank approves itself as a supplier
+    7) A07 rejects: [AUD-02] supplier made representative confirms its own delivery
+    8) A08 rejects: [AUD-02] finance officer approved as supplier orders from himself
+    9) A09 rejects: [AUD-04] admin grants itself the bank role
+    10) A10 rejects: [AUD-05] admin renounces the last admin role (governance lost)
+
+
+  23 passing (724ms)
+  10 failing
+
+  1) Unauthorized operations (must all be rejected)
+       A01 rejects: [AUD-01] payment requested for a supplier suspended after delivery:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+  2) Unauthorized operations (must all be rejected)
+       A02 rejects: [AUD-01] approved payment settled after the supplier was suspended:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+  3) Unauthorized operations (must all be rejected)
+       A03 rejects: [AUD-01] suspended supplier submits a delivery receipt:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+  4) Unauthorized operations (must all be rejected)
+       A04 rejects: [AUD-01] suspended supplier submits an invoice:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+  5) Unauthorized operations (must all be rejected)
+       A05 rejects: [AUD-03] revoked representative confirms a delivery:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+  6) Unauthorized operations (must all be rejected)
+       A06 rejects: [AUD-02] bank approves itself as a supplier:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+  7) Unauthorized operations (must all be rejected)
+       A07 rejects: [AUD-02] supplier made representative confirms its own delivery:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+  8) Unauthorized operations (must all be rejected)
+       A08 rejects: [AUD-02] finance officer approved as supplier orders from himself:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+  9) Unauthorized operations (must all be rejected)
+       A09 rejects: [AUD-04] admin grants itself the bank role:
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+  10) Unauthorized operations (must all be rejected)
+       A10 rejects: [AUD-05] admin renounces the last admin role (governance lost):
+     AssertionError: Expected transaction to be reverted
+      at async Context.<anonymous> (test\security.test.ts:132:7)
+
+
+
+------------------------------------------------------------------------
+exit code: 10
