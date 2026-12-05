@@ -10,14 +10,14 @@ All figures below come from commands that were run on 5 Dec 2026 (UTC). The raw 
 | KPI | v1 (before audit) | v2 (after audit) | Source |
 |---|---|---|---|
 | Test pass rate, same 76 tests (step-3 unit + scenario suite) | **71 / 76 = 93.4 %** | **76 / 76 = 100 %** | [tests-v1.txt](tests-v1.txt), [tests-v2.txt](tests-v2.txt) |
-| Test pass rate, full v2 suite (126 tests) | not meaningful on v1 (see note 1) | **126 / 126 = 100 %** | [tests-v2.txt](tests-v2.txt) |
+| Test pass rate, full v2 suite (127 tests) | not meaningful on v1 (see note 1) | **127 / 127 = 100 %** | [tests-v2.txt](tests-v2.txt) |
 | Unauthorized-operation rejection rate (33 forbidden operations) | **23 / 33 = 69.7 %** | **33 / 33 = 100 %** | [security-v1.txt](security-v1.txt), [security-v2.txt](security-v2.txt) |
 | Transactions per scenario, payment > 1,000 TND | 10 | 10 | `scenario.test.ts`, [measure-v1.txt](measure-v1.txt), [measure-v2.txt](measure-v2.txt) |
 | Transactions per scenario, payment ≤ 1,000 TND | 9 | 9 | same |
 | Gas, full scenario 2,500 TND (fresh deployment) | 929,391 | 955,337 (+25,946, **+2.79 %**) | [measure-v1.txt](measure-v1.txt), [measure-v2.txt](measure-v2.txt) |
 | Gas, full scenario 800 TND | 831,628 | 857,552 (+25,924, **+3.12 %**) | same |
 | Gas, full scenario 2,500 TND (steady state, 22nd order) | 895,191 | 921,137 (+25,946, **+2.90 %**) | same |
-| Code coverage (v2, full suite) | — | statements 100 %, branches 96.88 %, functions 100 %, lines 99.44 % | [coverage-v2.txt](coverage-v2.txt) |
+| Code coverage (v2, full suite) | — | statements 100 %, branches 97.5 %, functions 100 %, lines 100 % | [coverage-v2.txt](coverage-v2.txt) |
 | Local confirmation time, **Hardhat automine**, JSON-RPC to local node (200 tx) | — | median 13.7 ms, mean 14.6 ms, p95 21.6 ms (min 7.5, max 31.9) | [measure-v2-localhost.txt](measure-v2-localhost.txt) |
 | Local confirmation time, **Hardhat automine**, in-process network (200 tx) | — | median 1.1 ms, mean 1.2 ms, p95 2.3 ms (min 0.7, max 5.2) | [measure-v2.txt](measure-v2.txt) |
 
@@ -27,10 +27,12 @@ All figures below come from commands that were run on 5 Dec 2026 (UTC). The raw 
 - A supplier suspended after delivery can still have a payment **requested** (1 test) and **settled** (1 test). This breaks Part 1 §6 and Part 2 §2.4.
 - A zero address is accepted when deploying `AmenaRoles`, `AmenaProcurement` and `AmenaPayments` (3 tests).
 
-**v2:** the same 76 tests pass (76/76). The full v2 suite also passes, 126/126:
-- the 76 step-3 tests;
+**v2:** the same 76 tests pass (76/76). The full v2 suite also passes, 127/127:
+- the 76 step-3 tests, plus 1 test added on 6 Dec (see below);
 - 33 unauthorized-operation cases;
 - 17 hardening tests.
+
+*Test added on 6 Dec 2026:* "a second delivery receipt while one is pending (Submitted) or disputed is rejected" (`AmenaProcurement.test.ts`). It passes on v2, and it also passes on v1 (run with `--grep`, v1 contracts checked out temporarily): v1 already enforced this rule, so the v1/v2 comparison above does not change. With this test, line coverage went from 99.44 % to 100 % and branch coverage from 96.88 % to 97.5 %.
 
 *Note 1.* We also tried running the full 126-test suite on v1. This is not a valid measurement. `hardening.test.ts` checks custom errors that only exist in v2, so on v1 the matcher fails before it has waited for the transaction. That transaction then most likely lands in the next test's state: test W17 passed when the attack suite ran alone but failed after the hardening tests. Because the result was contaminated, the file was not kept. The v1 figures above come only from runs where every test can execute correctly on v1.
 
@@ -58,15 +60,15 @@ Read this as follows: v1 already enforced every rule written in the specificatio
 
 ## 3. Gas per function (hardhat-gas-reporter)
 
-From [gas-report-v2.txt](gas-report-v2.txt) (v2, full suite, `REPORT_GAS=true`). Values are gas units. On Besu with `min-gas-price=0` this is a measure of computing cost, not money.
+From [gas-report-v2.txt](gas-report-v2.txt) (v2, full 127-test suite, `REPORT_GAS=true`). Values are gas units. On Besu with `min-gas-price=0` this is a measure of computing cost, not money.
 
 | Contract.function | Min | Max | Avg | Calls |
 |---|---|---|---|---|
-| AmenaProcurement.createOrder | 243,124 | 260,224 | 259,166 | 97 |
-| AmenaProcurement.acceptOrder | — | — | 37,984 | 88 |
-| AmenaProcurement.submitDeliveryReceipt | 46,134 | 80,182 | 79,772 | 83 |
+| AmenaProcurement.createOrder | 243,124 | 260,224 | 259,177 | 98 |
+| AmenaProcurement.acceptOrder | — | — | 37,984 | 89 |
+| AmenaProcurement.submitDeliveryReceipt | 46,134 | 80,182 | 79,777 | 84 |
 | AmenaProcurement.confirmDelivery | — | — | 43,411 | 67 |
-| AmenaProcurement.disputeDelivery | 39,201 | 39,213 | 39,211 | 6 |
+| AmenaProcurement.disputeDelivery | 39,201 | 39,213 | 39,211 | 7 |
 | AmenaProcurement.resolveDispute | 36,668 | 41,726 | 40,040 | 3 |
 | AmenaProcurement.submitInvoice | 44,189 | 61,137 | 60,859 | 61 |
 | AmenaProcurement.verifyInvoice | — | — | 36,166 | 53 |
@@ -126,6 +128,11 @@ The demo run itself (10 successful transactions) measured min 8.9 ms, mean 15.1 
 
 ## Known gaps
 
-- **Branch coverage is 96.88 %, not 100 %.** The uncovered line is `AmenaProcurement.sol:159`: a second receipt submitted while one is still pending. No test covers that case yet.
+- **Branch coverage is 97.5 %, not 100 %.** Line coverage is 100 %. Four revert branches are never taken by a test:
+  - `AmenaPayments.sol:115`: treasurer approves a payment that is no longer Requested;
+  - `AmenaPayments.sol:131`: a second controller approval while the treasurer has not approved yet;
+  - `AmenaProcurement.sol:184`: dispute when no receipt is pending;
+  - `AmenaProcurement.sol:233`: invoice rejection when no invoice is pending.
+  The second-receipt case (formerly line 159) is now covered.
 - **Not measured:** Besu/QBFT latency, throughput and fault tolerance; behaviour under load; gas on Besu (expected to be identical, since the EVM bytecode is the same, but not verified).
 - **Cross-check of the audit with ChatGPT, Gemini and Copilot** is still to be filled in by the team in [../AUDIT.md](../AUDIT.md).
