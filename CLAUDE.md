@@ -1,7 +1,7 @@
 # CLAUDE.md — AMENA ("every dinar, traced")
 
 University blockchain project. Due **6 December 2026**; pitch on Monday.
-Team of 4: Roua Smida, Koussay, Rooya Jelassi, Ghaith (roles and branches in TEAM.md).
+Team of 4: Roua Smida, Ghayth Hajji, Koussay Ghanmi, Rooya Jelassi (roles and branches in TEAM.md).
 The reference design is **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ## Working rules (mandatory)
@@ -46,9 +46,9 @@ The reference design is **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
   - Call graph: `AmenaPayments` calls `AmenaProcurement` and `AmenaRoles`; `AmenaProcurement` calls `AmenaRoles`.
 - **Team roles:**
   - Roua: project lead, architecture, report.
+  - Ghayth: KPI evaluation and professor Q&A.
   - Koussay: smart contract review and testing.
   - Rooya: slides and live demo.
-  - Ghaith: KPI evaluation and professor Q&A.
 
 ## Decisions taken on 5 Dec 2026
 - ARCHITECTURE.md is aligned with **Part 2** (`docs/Part2_Project_Definition.pdf`) for names, roles, states and the 1,000 TND rule.

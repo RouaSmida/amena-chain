@@ -2,7 +2,7 @@
 
 AMENA is a **federated (consortium) blockchain** that traces charity donations in Tunisia, from the donor's payment to the goods delivered to beneficiaries. The project was called **"Transparent Charity Donations"** in Parts 1 and 2 of the course project.
 
-> University blockchain project, December 2026. Team: Roua Smida, Koussay, Rooya Jelassi, Ghaith (see [TEAM.md](TEAM.md)).
+> University blockchain project, December 2026. Team: Roua Smida, Ghayth Hajji, Koussay Ghanmi, Rooya Jelassi (see [TEAM.md](TEAM.md)).
 
 ## The problem
 
@@ -211,6 +211,6 @@ From [docs/results/kpis.md](docs/results/kpis.md) and [docs/results/besu-kpis.md
 | Member | Role |
 |---|---|
 | **Roua Smida** | Project lead: architecture, smart contracts integration, report |
-| **Koussay** | Smart contract review and testing |
+| **Ghayth Hajji** | KPI evaluation and professor Q&A |
+| **Koussay Ghanmi** | Smart contract review and testing |
 | **Rooya Jelassi** | Slides and live demo |
-| **Ghaith** | KPI evaluation and professor Q&A |

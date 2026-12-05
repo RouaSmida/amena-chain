@@ -385,7 +385,7 @@ Other cases covered by tests but not drawn:
 
 ### 6.1 Why federated (consortium), permissioned
 
-This follows the three types of blockchain in Chapter 2, Part 2 §4, and the use-case test in Chapter 4.
+This follows the three types of blockchain in Chapter 2, Part 2 §4, and the use-case test in Chapter 4 (Blockchain Application Design).
 
 - **Not public:** participants must be identified and accountable, personal data must be protected, and payments go through a bank, not a cryptocurrency. Public chains also have crypto fees and probabilistic finality.
 - **Not private:** if one organization (the bank or one NGO) ran the whole ledger, it could rewrite or hide records. That brings back the trust problem we are trying to solve.
@@ -482,7 +482,7 @@ amena-chain/
 | 2 | Write `AmenaRoles`, then `AmenaProcurement`, then `AmenaPayments`, exactly as in §3 | Claude, reviewed by Koussay | Compiles with no warnings |
 | 3 | Unit tests: happy path + **at least one negative test per row of §3.4** + the cases listed under §5 | Claude + Koussay | `npx hardhat test` all green (real output saved) |
 | 4 | `scenario.test.ts` + `scripts/demo.ts` reproducing §5, including the reverted attempt | Claude + Rooya | Demo runs from a clean clone |
-| 5 | Measure KPIs: gas per function, gas per full flow, line and branch coverage, rules covered by tests, tx count per payment | Ghaith (Claude runs the tools) | Raw output in `docs/results/` |
+| 5 | Measure KPIs: gas per function, gas per full flow, line and branch coverage, rules covered by tests, tx count per payment | Ghayth (Claude runs the tools) | Raw output in `docs/results/` |
 | 6 | README (setup, test, demo) + TEAM.md | Claude + Roua | A teammate follows the README successfully |
 | 7 | ~~Report (Word):~~ Phase 1 design (§1–2, §6.1), Phase 2 framework study + implementation (§3–5, §6.2–6.3, changes since Part 2), Phase 3 KPIs + results + limitations; export to PDF | Roua (Claude drafts) | Done 6 Dec: `docs/report/` (AI cross-check section still to fill) |
 | 7b | ~~Federated deployment: 4-validator Besu QBFT network in Docker, same contracts deployed, Besu KPIs and fault test~~ | Claude (Koussay re-runs) | Done 6 Dec: `docs/results/besu-kpis.md` |

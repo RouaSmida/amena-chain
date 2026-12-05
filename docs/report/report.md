@@ -1,7 +1,7 @@
 ---
 title: AMENA – every dinar, traced
 subtitle: Federated blockchain for traceable charity donations
-team: Roua Smida, Ghaith, Koussay, Rooya Jelassi
+team: Roua Smida, Ghayth Hajji, Koussay Ghanmi, Rooya Jelassi
 course: Blockchain, Tunis Business School
 date: 6 December 2026
 github: https://github.com/RouaSmida/amena-chain
@@ -363,7 +363,7 @@ v1 already enforced every rule written in the specification (groups W and B). Ho
 
 ## 3.5 Cross-check of the audit with AI tools
 
-> **[To be completed with the AI tools comparison.]** The audit prompt is in `docs/AUDIT.md`. Each team member runs it on the **v1** contracts in one tool: Koussay in ChatGPT, Rooya Jelassi in Gemini, Ghaith in Copilot. For each finding AUD-01 to AUD-14 they record whether the tool found it (yes / no / partly) and any new issue it reports. The ChatGPT, Gemini and Copilot columns of `docs/AUDIT.md` are still empty at the time of writing, so no comparison is reported here.
+> **[To be completed with the AI tools comparison.]** The audit prompt is in `docs/AUDIT.md`. Each team member runs it on the **v1** contracts in one tool: Koussay Ghanmi in ChatGPT, Rooya Jelassi in Gemini, Ghayth Hajji in Copilot. For each finding AUD-01 to AUD-14 they record whether the tool found it (yes / no / partly) and any new issue it reports. The ChatGPT, Gemini and Copilot columns of `docs/AUDIT.md` are still empty at the time of writing, so no comparison is reported here.
 
 # 4. Phase 3 – Evaluation
 
@@ -514,7 +514,7 @@ This is the property that justifies a federated design over a private one: no si
 
 # References
 
-1. Course material, *Blockchain*, Tunis Business School: Chapter 1 – Introduction; Chapter 2 – Blockchain Overview and Examples; Chapter 4; Chapter 5 – Hyperledger Fabric consensus; Blockchain project brief.
+1. Course material, *Blockchain*, Tunis Business School: Chapter 1 – Introduction; Chapter 2 – Blockchain Overview and Examples; Chapter 4 – Blockchain Application Design; Chapter 5 – Hyperledger Fabric consensus; Blockchain project brief.
 2. Team AMENA, *Transparent Charity Donations – Revised Ideation* (Part 1), `docs/Part1_Blockchain_Project_Revised_Ideation.pdf`.
 3. Team AMENA, *Project Definition* (Part 2), `docs/Part2_Project_Definition.pdf`.
 4. Hyperledger Besu documentation: QBFT consensus, node permissioning, `operator generate-blockchain-config`, JSON-RPC API (`qbft_*`, `perm_*`). https://besu.hyperledger.org
