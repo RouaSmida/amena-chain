@@ -1,4 +1,6 @@
-# AMENA — *every dinar, traced*
+# AMENA – Accountable Multi-party Endorsement Network for Aid
+
+*Every dinar, traced.* The name also comes from the Tunisian word "amena" (trust, safekeeping).
 
 AMENA is a **federated (consortium) blockchain** that traces charity donations in Tunisia, from the donor's payment to the goods delivered to beneficiaries. The project was called **"Transparent Charity Donations"** in Parts 1 and 2 of the course project.
 

@@ -33,7 +33,7 @@ const MONO = "Courier New"; // verbatim text (commands, function names)
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
 pres.author = "Team AMENA";
-pres.title = "AMENA – every dinar, traced";
+pres.title = "AMENA – Accountable Multi-party Endorsement Network for Aid";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
 const NAVY = C.text2, INK = C.text1, GOLD = C.accent1, PALE = C.background2, WHITE = C.background1;
@@ -42,12 +42,12 @@ const MUTED = C.accent3, SOFT = C.accent4, LINE = C.accent5, SLATE = C.accent6;
 // ------------------------------------------------------------------ layouts
 const HEAD_H = 0.27, BAR_Y = 0.27, BAR_H = 0.5, FOOT_Y = 5.385, FOOT_H = 0.24;
 const footline = [
-  { rect: { x: 0, y: FOOT_Y, w: 3.334, h: FOOT_H, fill: { color: HEX.dk2 } } },
-  { rect: { x: 3.334, y: FOOT_Y, w: 3.333, h: FOOT_H, fill: { color: HEX.accent6 } } },
-  { rect: { x: 6.667, y: FOOT_Y, w: 3.333, h: FOOT_H, fill: { color: HEX.accent5 } } },
-  { text: { text: "R. Smida, G. Hajji, K. Ghanmi, R. Jelassi", options: { x: 0, y: FOOT_Y, w: 3.334, h: FOOT_H, fontSize: 8, color: WHITE, align: "center", valign: "middle", margin: 0 } } },
-  { text: { text: "AMENA – every dinar, traced", options: { x: 3.334, y: FOOT_Y, w: 3.333, h: FOOT_H, fontSize: 8, color: WHITE, align: "center", valign: "middle", margin: 0 } } },
-  { text: { text: "Tunis Business School · December 2026", options: { x: 6.75, y: FOOT_Y, w: 2.6, h: FOOT_H, fontSize: 8, color: NAVY, align: "left", valign: "middle", margin: 0 } } },
+  { rect: { x: 0, y: FOOT_Y, w: 2.9, h: FOOT_H, fill: { color: HEX.dk2 } } },
+  { rect: { x: 2.9, y: FOOT_Y, w: 4.2, h: FOOT_H, fill: { color: HEX.accent6 } } },
+  { rect: { x: 7.1, y: FOOT_Y, w: 2.9, h: FOOT_H, fill: { color: HEX.accent5 } } },
+  { text: { text: "R. Smida, G. Hajji, K. Ghanmi, R. Jelassi", options: { x: 0, y: FOOT_Y, w: 2.9, h: FOOT_H, fontSize: 8, color: WHITE, align: "center", valign: "middle", margin: 0 } } },
+  { text: { text: "AMENA – Accountable Multi-party Endorsement Network for Aid", options: { x: 2.9, y: FOOT_Y, w: 4.2, h: FOOT_H, fontSize: 8, color: WHITE, align: "center", valign: "middle", margin: 0 } } },
+  { text: { text: "Tunis Business School · December 2026", options: { x: 7.15, y: FOOT_Y, w: 2.3, h: FOOT_H, fontSize: 8, color: NAVY, align: "left", valign: "middle", margin: 0 } } },
   { rect: { x: 0, y: 0, w: 10, h: HEAD_H, fill: { color: HEX.dk1 } } },
 ];
 const slideNumber = { x: 9.15, y: FOOT_Y + 0.01, w: 0.7, h: FOOT_H - 0.02, fontSize: 8, color: NAVY, align: "right", valign: "middle" };
@@ -56,8 +56,8 @@ pres.defineSlideMaster({
   background: { color: HEX.lt1 },
   objects: [
     ...footline,
-    { placeholder: { options: { name: "title", type: "title", x: 1.0, y: 0.82, w: 8.0, h: 0.75, fontSize: 34, color: WHITE, align: "center", valign: "middle", margin: 0 }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 1.0, y: 1.55, w: 8.0, h: 0.45, fontSize: 15, color: LINE, align: "center", valign: "top", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 1.0, y: 0.6, w: 8.0, h: 0.62, fontSize: 36, bold: true, color: WHITE, align: "center", valign: "middle", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 1.0, y: 1.2, w: 8.0, h: 0.4, fontSize: 18, color: WHITE, align: "center", valign: "middle", margin: 0 }, text: "" } },
   ],
   slideNumber,
 });
@@ -170,18 +170,20 @@ const add = (sec, fn, master = "BEAMER_FRAME") => PLAN.push({ sec, fn, master })
 
 // 1. Title
 add("Introduction", async (s) => {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 1.0, y: 0.72, w: 8.0, h: 1.42, rectRadius: 0.1, fill: { color: NAVY }, line: { type: "none" },
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.8, y: 0.5, w: 8.4, h: 1.95, rectRadius: 0.1, fill: { color: NAVY }, line: { type: "none" },
     shadow: { type: "outer", color: "000000", opacity: 0.25, blur: 4, offset: 2, angle: 90 }, objectName: "Title block" });
-  s.addText("AMENA: every dinar, traced", { placeholder: "title" });
-  s.addText("A federated blockchain for traceable charity donations in Tunisia", { placeholder: "body" });
-  text(s, "Roua Smida  ·  Ghayth Hajji  ·  Koussay Ghanmi  ·  Rooya Jelassi", { x: 0.5, y: 2.45, w: 9, h: 0.35, fontSize: 15, color: NAVY, align: "center", objectName: "Authors" });
-  text(s, "Blockchain course  ·  Tunis Business School", { x: 0.5, y: 2.9, w: 9, h: 0.3, fontSize: 12, italic: true, color: MUTED, align: "center", objectName: "Institute" });
-  text(s, "December 2026", { x: 0.5, y: 3.22, w: 9, h: 0.3, fontSize: 12, color: MUTED, align: "center", objectName: "Date" });
-  await badge(s, fa.FaLink, 4.6, 3.85, 0.8, "Logo");
+  s.addText("AMENA", { placeholder: "title" });
+  s.addText("Accountable Multi-party Endorsement Network for Aid", { placeholder: "body" });
+  text(s, "Every dinar, traced.", { x: 1.0, y: 1.63, w: 8.0, h: 0.32, fontSize: 15, bold: true, italic: true, color: GOLD, align: "center", valign: "middle", objectName: "Tagline" });
+  text(s, "A federated blockchain for traceable charity donations in Tunisia", { x: 1.0, y: 2.0, w: 8.0, h: 0.3, fontSize: 11, color: LINE, align: "center", valign: "middle", objectName: "Subtitle" });
+  text(s, "Roua Smida  ·  Ghayth Hajji  ·  Koussay Ghanmi  ·  Rooya Jelassi", { x: 0.5, y: 2.65, w: 9, h: 0.35, fontSize: 15, color: NAVY, align: "center", objectName: "Authors" });
+  text(s, "Blockchain course  ·  Tunis Business School  ·  December 2026", { x: 0.5, y: 3.07, w: 9, h: 0.3, fontSize: 12, italic: true, color: MUTED, align: "center", objectName: "Institute and date" });
+  text(s, "The name also comes from the Tunisian word \u201camena\u201d (trust, safekeeping).", { x: 0.5, y: 3.5, w: 9, h: 0.3, fontSize: 11, italic: true, color: MUTED, align: "center", objectName: "Name origin" });
+  await badge(s, fa.FaLink, 4.6, 4.05, 0.8, "Logo");
   notes(s, ROUA, "20 s", [
     "Good morning. We are team AMENA: Roua Smida, Ghayth Hajji, Koussay Ghanmi and Rooya Jelassi.",
-    "AMENA means trust in Arabic, and our motto is 'every dinar, traced'.",
-    "AMENA is a federated blockchain that traces charity donations in Tunisia, from the donor's payment to the goods delivered to beneficiaries. In Parts 1 and 2 the project was called 'Transparent Charity Donations'.",
+    "AMENA stands for Accountable Multi-party Endorsement Network for Aid, and our tagline is 'Every dinar, traced'. The name also comes from the Tunisian word 'amena': trust, safekeeping.",
+    "AMENA is a federated blockchain that traces charity donations in Tunisia, from the donor's payment to the goods delivered. In Parts 1 and 2 it was called 'Transparent Charity Donations'.",
   ]);
 }, "BEAMER_TITLE");
 
@@ -189,28 +191,25 @@ add("Introduction", async (s) => {
 add("Introduction", async (s) => {
   s.addText("Outline", { placeholder: "title" });
   const rows = [
-    ["Problem, solution and business network", "participants and roles, why a federated blockchain", ROUA, "5 min"],
-    ["Design and development", "assets, the three smart contracts, QBFT consensus, framework study", KOUSSAY, "6 min"],
-    ["Scenario and live demo", "pay a supplier only after verified delivery, on a 4-validator Besu network", ROOYA, "7 min"],
-    ["Evaluation and conclusion", "security audit v1 vs v2, AI tools, KPIs, limits", GHAYTH, "6 min"],
+    ["Problem, solution, why federated, how the smart contracts work together", "and how each business rule becomes a contract check", ROUA],
+    ["Design and development", "assets, the three smart contracts, QBFT consensus, framework study", KOUSSAY],
+    ["Scenario and live demo", "pay a supplier only after verified delivery, on a 4-validator Besu network", ROOYA],
+    ["Evaluation and conclusion", "security audit v1 vs v2, AI tools, KPIs, limits", GHAYTH],
   ];
   rows.forEach((r, i) => {
     const y = 1.05 + i * 0.95;
     s.addShape(pres.shapes.OVAL, { x: 0.7, y: y + 0.05, w: 0.42, h: 0.42, fill: { color: NAVY }, line: { type: "none" },
       shadow: { type: "outer", color: "000000", opacity: 0.2, blur: 2, offset: 1, angle: 90 }, objectName: `Outline ball ${i + 1}` });
     text(s, String(i + 1), { x: 0.7, y: y + 0.05, w: 0.42, h: 0.42, fontSize: 14, bold: true, color: WHITE, align: "center", valign: "middle", objectName: `Outline number ${i + 1}` });
-    text(s, r[0], { x: 1.35, y, w: 5.6, h: 0.3, fontSize: 16, color: NAVY, objectName: `Outline item ${i + 1}` });
-    text(s, r[1], { x: 1.35, y: y + 0.32, w: 5.8, h: 0.28, fontSize: 11, italic: true, color: MUTED, objectName: `Outline detail ${i + 1}` });
-    text(s, r[2], { x: 7.2, y, w: 2.3, h: 0.3, fontSize: 12, bold: true, color: NAVY, align: "right", objectName: `Outline speaker ${i + 1}` });
-    text(s, r[3], { x: 7.2, y: y + 0.32, w: 2.3, h: 0.28, fontSize: 11, color: MUTED, align: "right", objectName: `Outline time ${i + 1}` });
+    text(s, r[0], { x: 1.35, y, w: 6.7, h: 0.3, fontSize: i === 0 ? 12.5 : 16, color: NAVY, valign: "middle", objectName: `Outline item ${i + 1}` });
+    text(s, r[1], { x: 1.35, y: y + 0.32, w: 6.2, h: 0.28, fontSize: 11, italic: true, color: MUTED, objectName: `Outline detail ${i + 1}` });
+    text(s, r[2], { x: 8.0, y, w: 1.5, h: 0.3, fontSize: 12, bold: true, color: NAVY, align: "right", valign: "middle", objectName: `Outline speaker ${i + 1}` });
   });
   text(s, "Questions after the talk.", { x: 1.35, y: 4.85, w: 6, h: 0.3, fontSize: 11, italic: true, color: MUTED, objectName: "Outline note" });
-  notes(s, ROUA, "30 s", [
+  notes(s, ROUA, "25 s", [
     "Our talk follows the three phases of the assignment: design, development and evaluation.",
-    "I will present the problem, our solution, the business network with its participants and roles, and why we chose a federated blockchain.",
-    "Koussay will present the assets, the three smart contracts, the consensus and the framework study.",
-    "Rooya will walk through our scenario and run a live demo on a real 4-validator Hyperledger Besu network, including stopping one node.",
-    "Ghayth will present the security audit, the AI tools comparison, the measured KPIs and our conclusions. We will take questions at the end.",
+    "I will present the problem, our solution, why we chose a federated blockchain, and how our three smart contracts work together to enforce the business rules.",
+    "Koussay will then present the assets, each contract in detail, the consensus and the framework study. Rooya will walk through our scenario and run a live demo on a 4-validator Besu network. Ghayth will present the security audit, the KPIs and our conclusions. Questions at the end.",
   ]);
 });
 
@@ -234,11 +233,10 @@ add("Introduction", async (s) => {
     { b: "Law:", t: "associations (Decree-Law 2011-88), personal data (Organic Law 2004-63), anti-money-laundering duties on banks" },
     { b: "Therefore:", t: "real money stays in the banking system, and personal data stays off any shared ledger" },
   ], { x: a.x, y: a.y, w: a.w, h: a.h, fontSize: 12 });
-  notes(s, ROUA, "50 s", [
-    "Donors to Tunisian charities rarely know three things: whether their money reached the organisation they chose, whether it was spent on the promised project, and whether the goods were actually delivered.",
-    "In Part 1 we listed the main problems of the sector. Fake campaigns. Diverted funds. Fake or inflated invoices, often through collusion between NGO staff and suppliers. And weak, non-standard reporting. Each of them reduces trust, and honest charities suffer with the dishonest ones.",
-    "There is also a legal context. Associations are governed by Decree-Law 2011-88, personal data by Organic Law 2004-63, and banks carry the anti-money-laundering duties.",
-    "So any solution must keep real money in the banking system and keep personal data off a shared ledger. These two constraints shape the whole design.",
+  notes(s, ROUA, "45 s", [
+    "Donors to Tunisian charities rarely know whether their money reached the organisation they chose, whether it was spent on the promised project, and whether the goods were delivered.",
+    "In Part 1 we listed four problems: fake campaigns, diverted funds, fake or inflated invoices, often through collusion between NGO staff and suppliers, and weak reporting. Each one reduces trust, and honest charities suffer with the dishonest ones.",
+    "The law adds two constraints: Decree-Law 2011-88 for associations, Organic Law 2004-63 for personal data, and anti-money-laundering duties on banks. So real money must stay in the banking system, and personal data must stay off any shared ledger.",
   ]);
 });
 
@@ -270,63 +268,15 @@ add("Introduction", async (s) => {
   }
   text(s, "Honest limit: the ledger proves who confirmed what, and when; not that the goods arrived (oracle problem). Hence independent confirmations.",
     { x: 0.4, y: 4.6, w: 9.2, h: 0.5, fontSize: 10, italic: true, color: MUTED, objectName: "Oracle note" });
-  notes(s, ROUA, "55 s", [
-    "AMENA is a federated, permissioned blockchain shared by the organisations that handle donated money: the NGOs, the partner bank and the regulator.",
-    "Our core rule, and the scenario we implemented: a supplier is paid only after an independent beneficiary representative confirms the delivery, and the invoice is verified.",
-    "The flow is: the order is issued, the delivery is co-signed, the invoice is verified, the payment is approved by the treasurer, and strictly above 1,000 TND the independent controller must co-sign too. Only the bank settles.",
-    "Three principles. No cryptocurrency: real dinars move through the bank, and the chain records and enforces the steps. No personal data on-chain: documents stay off-chain, only their hash is stored. And every step is signed by the responsible person.",
-    "One honest limit: the ledger proves who confirmed what and when, not that the food arrived. That is the oracle problem, and it is why the confirmations come from independent parties.",
-  ]);
-});
-
-// 5. Business network
-add("Design", async (s) => {
-  s.addText("Business network: members, control functions, users", { placeholder: "title" });
-  fitImage(s, path.join(DIAG, "01-network.png"), 0.4, 0.95, 9.2, 3.45, "Network diagram",
-    "Business network: NGO A, NGO B, partner bank and regulator run validators; controller and auditor are control functions; donors, suppliers, beneficiary representatives and public are users");
-  const groups = [["4 members", "run a validator and govern"], ["2 control functions", "controller before, auditor after"], ["Users", "roles, but no node"]];
-  for (let i = 0; i < 3; i++) {
-    text(s, [{ text: groups[i][0] + "  ", options: { bold: true, color: NAVY } }, { text: groups[i][1], options: { color: MUTED, italic: true } }],
-      { x: 0.4 + i * 3.1, y: 4.65, w: 3.0, h: 0.4, fontSize: 12, objectName: `Group ${i + 1}` });
-  }
   notes(s, ROUA, "50 s", [
-    "Following the feedback on Part 1, we separate the business network from the participants.",
-    "The network members run a validator node and take part in governance: NGO A, NGO B, the partner bank and the regulator, which is the department in charge of associations.",
-    "Then two independent control functions. The controller, an accounting firm chosen by the consortium, checks before money moves: it co-signs payments above 1,000 TND and resolves disputed deliveries. The auditor, appointed by the regulator, checks after.",
-    "Finally the application users, who have roles but no node: donors, suppliers approved by the bank, beneficiary representatives appointed by the municipality, and the public, who reads the reports.",
-    "The key principle is that the parties who confirm a delivery are independent of the NGO.",
+    "AMENA is a shared ledger that no single organisation controls. Its participants are the network members who run the nodes, two NGOs, the partner bank and the regulator, plus an independent controller and auditor, and the app users: donors, suppliers and beneficiary representatives.",
+    "Our core rule, and the scenario we implemented: a supplier is paid only after an independent representative confirms the delivery and the invoice is verified. Then the treasurer approves, strictly above 1,000 TND the controller co-signs, and only the bank settles.",
+    "Three principles: no cryptocurrency, real dinars move through the bank; no personal data on-chain, only document hashes; and every step is signed.",
+    "One honest limit: the ledger proves who confirmed what and when, not that the food arrived. That is the oracle problem, and it is why confirmations come from independent parties.",
   ]);
 });
 
-// 6. Participants and roles
-add("Design", async (s) => {
-  s.addText("Participants, identities and on-chain roles", { placeholder: "title" });
-  const R = (t) => mono(t, { fontSize: 8.5 });
-  booktabs(s, ["Participant", "Identity issued by", "On-chain role", "Main actions"], [
-    ["NGO finance officer", "NGO", R("NGO_FINANCE_ROLE"), "Issue orders, verify invoices, request payments"],
-    ["NGO treasurer", "NGO", R("TREASURER_ROLE"), "Approve payments (never their own request)"],
-    ["Partner bank", "Member", R("BANK_ROLE"), "Approve / suspend suppliers (admin of SUPPLIER_ROLE), settle"],
-    ["Independent controller", "Regulator", R("CONTROLLER_ROLE"), "Co-sign payments > 1,000 TND, resolve disputes"],
-    ["Supplier", "Bank (identity + sanctions)", R("SUPPLIER_ROLE"), "Accept orders, submit receipt and invoice"],
-    ["Beneficiary representative", "Regulator (named by municipality)", R("BENEFICIARY_REP_ROLE"), "Co-sign or dispute the delivery"],
-    ["Auditor", "Regulator", R("AUDITOR_ROLE"), "Checks after; attestations (design only)"],
-    ["Governance", "Members (target: multisig)", R("ADMIN_ROLE"), "Grant and revoke roles"],
-    ["Donor", "Bank (pseudonym after KYC)", "none (design only)", "Donate, follow the donation"],
-  ], { x: 0.4, y: 0.95, w: 9.2, colW: [1.85, 2.15, 2.0, 3.2], fontSize: 9.5, rowH: 0.36 });
-  text(s, [{ text: "Independence: ", options: { bold: true, color: NAVY } },
-    { text: "supplier, representative, auditor and admin roles cannot be combined with any other role (v2). Accounts are pseudonymous addresses; the issuer keeps the person–address link off-chain.", options: {} }],
-  { x: 0.4, y: 4.65, w: 9.2, h: 0.55, fontSize: 10, objectName: "Independence note" });
-  notes(s, ROUA, "55 s", [
-    "This table shows who does what, and who vouches for each identity. It follows Part 2.",
-    "Inside each NGO, the finance officer and the treasurer are different people: the finance officer issues orders, verifies invoices and requests payments; the treasurer approves, but never their own request.",
-    "The bank approves and suspends suppliers after an identity and sanctions check, and it is the only one that settles payments.",
-    "The regulator issues the identities of the independent controller, the auditor and the beneficiary representatives, who are named by the municipality, not by the NGO.",
-    "On-chain, each person is just a pseudonymous address with a role. The organisation that issued the identity keeps the link between the person and the address off-chain.",
-    "And since the audit, independent roles cannot be combined: a supplier cannot also be the representative who confirms its own delivery.",
-  ]);
-});
-
-// 7. Why federated
+// 5. Why federated
 add("Design", async (s) => {
   s.addText("Why a federated (consortium) blockchain", { placeholder: "title" });
   const cols = [
@@ -344,11 +294,87 @@ add("Design", async (s) => {
   }
   text(s, "Chapter 1: a shared, replicated, permissioned ledger among organisations that check each other.", { x: 0.4, y: 4.3, w: 9.2, h: 0.4, fontSize: 12, italic: true, color: MUTED, align: "center", objectName: "Federated note" });
   notes(s, ROUA, "40 s", [
-    "We compared the three types of blockchain from Chapter 2 against these needs.",
-    "A public chain fails: participants are anonymous, every observer sees all the data, and fees are paid in a cryptocurrency, whose use for payments is unclear in Tunisian law.",
-    "A private chain run by the bank or by one NGO would bring back exactly the problem we want to solve: that operator could alter its own records.",
-    "A federated chain gives independent organisations that check each other: identities are known, a block needs 3 of the 4 validators, there are no fees, and finality is immediate.",
-    "Handover: Koussay will now present the assets, the smart contracts and the consensus.",
+    "Why a federated blockchain? We compared the three types from Chapter 2.",
+    "A public chain fails: participants are anonymous, everyone sees all the data, and fees are paid in a cryptocurrency, whose use for payments is unclear in Tunisian law.",
+    "A private chain run by the bank or by one NGO brings back the problem we want to solve: that operator could alter its own records.",
+    "A federated chain gives known organisations that check each other: a block needs 3 of the 4 validators, there are no fees, and finality is immediate. On this ledger, the rules are enforced by smart contracts, so let me show how they work together.",
+  ]);
+});
+
+// 6. How the 3 smart contracts work together
+add("Design", async (s) => {
+  s.addText("How the 3 smart contracts work together", { placeholder: "title" });
+  const LN = (o) => ({ color: HEX.dk2, width: 1.5, ...o });
+  // Callers
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.4, y: 0.95, w: 9.2, h: 0.36, rectRadius: 0.05, fill: { color: PALE }, line: { color: LINE, width: 0.75 }, objectName: "Callers" });
+  text(s, "Signed transactions from accounts that hold a role", { x: 0.4, y: 0.95, w: 9.2, h: 0.36, fontSize: 11, italic: true, color: NAVY, align: "center", valign: "middle", objectName: "Callers label" });
+  const BX = [0.4, 3.85, 7.3], BW = 2.3, BY = 1.55, BH = 2.3;
+  BX.forEach((x, i) => s.addShape(pres.shapes.LINE, { x: x + BW / 2, y: 1.31, w: 0, h: BY - 1.31, line: LN({ endArrowType: "triangle" }), objectName: `Call arrow ${i + 1}` }));
+  const boxes = [
+    ["AmenaPayments", ["requestPayment", "approveAsTreasurer", "approveAsController", "rejectPayment", "settlePayment"]],
+    ["AmenaProcurement", ["createOrder, acceptOrder", "submitDeliveryReceipt", "confirmDelivery", "disputeDelivery", "resolveDispute", "submitInvoice", "verifyInvoice", "isPayable (view)", "getOrder (view)"]],
+    ["AmenaRoles", ["grantRole, revokeRole", "hasRole (view)", "exclusive roles", "(RoleConflict)"]],
+  ];
+  boxes.forEach(([name, fns], i) => {
+    const b = block(s, BX[i], BY, BW, BH, name, `Contract ${name}`, i === 0 ? "alert" : "block");
+    text(s, fns.map((f, k) => ({ text: f, options: { breakLine: k < fns.length - 1 } })), { x: b.x, y: b.y, w: b.w, h: b.h, fontSize: 8.5, fontFace: MONO, color: INK, paraSpaceAfter: 0, objectName: `${name} functions` });
+  });
+  // Payments -> Procurement, Procurement -> Roles
+  const AY = BY + 0.75;
+  [[0, "isPayable()", "getOrder()"], [1, "hasRole()", ""]].forEach(([i, l1, l2]) => {
+    const x0 = BX[i] + BW, x1 = BX[i + 1];
+    s.addShape(pres.shapes.LINE, { x: x0, y: AY, w: x1 - x0, h: 0, line: LN({ endArrowType: "triangle" }), objectName: `Read arrow ${i + 1}` });
+    text(s, l1, { x: x0, y: AY - 0.3, w: x1 - x0, h: 0.26, fontSize: 9, fontFace: MONO, bold: true, color: NAVY, align: "center", valign: "bottom", objectName: `Read label ${i + 1}` });
+    if (l2) text(s, l2, { x: x0, y: AY + 0.04, w: x1 - x0, h: 0.26, fontSize: 9, fontFace: MONO, bold: true, color: NAVY, align: "center", objectName: `Read label ${i + 1}b` });
+  });
+  // Payments -> Roles (under the boxes)
+  const LY = BY + BH + 0.2, xa = BX[0] + BW / 2, xb = BX[2] + BW / 2;
+  s.addShape(pres.shapes.LINE, { x: xa, y: BY + BH, w: 0, h: 0.2, line: LN(), objectName: "Roles link down" });
+  s.addShape(pres.shapes.LINE, { x: xa, y: LY, w: xb - xa, h: 0, line: LN(), objectName: "Roles link across" });
+  s.addShape(pres.shapes.LINE, { x: xb, y: BY + BH, w: 0, h: 0.2, flipV: true, line: LN({ endArrowType: "triangle" }), objectName: "Roles link up" });
+  text(s, [{ text: "hasRole()", options: { fontFace: MONO, bold: true, color: NAVY } }, { text: "  every restricted function checks the caller's role (and that the supplier is not suspended)", options: { italic: true, color: MUTED } }],
+    { x: xa + 0.3, y: LY + 0.03, w: xb - xa - 0.6, h: 0.28, fontSize: 9, align: "center", objectName: "Roles link label" });
+  const facts = [
+    ["One-way", "Payments → Procurement → Roles; never the reverse"],
+    ["Read-only cross-contract calls", "only view functions: no reentrancy surface"],
+    ["An event on every state change", "e.g. PaymentRequested, DeliveryConfirmed: the audit trail"],
+  ];
+  facts.forEach((f, i) => {
+    const b = block(s, 0.4 + i * 3.1, 4.45, 2.9, 0.82, f[0], `Interaction fact ${i + 1}`, "example");
+    text(s, f[1], { x: b.x, y: b.y - 0.03, w: b.w, h: b.h, fontSize: 9.5, objectName: `Interaction fact ${i + 1} text` });
+  });
+  notes(s, ROUA, "55 s", [
+    "We implemented three smart contracts, and this is how they work together.",
+    "Every action is a signed transaction from an account that holds a role. AmenaProcurement manages orders and evidence: the order, the delivery receipt and its co-signature, the invoice. AmenaPayments manages payments: request, approvals, rejection and bank settlement. AmenaRoles is the role registry.",
+    "The calls between them go one way. When a payment is requested, AmenaPayments reads isPayable and getOrder from AmenaProcurement: is the order delivered and the invoice verified, and what is the amount and the supplier. Both contracts call hasRole on AmenaRoles in every restricted function.",
+    "These cross-contract calls are read-only, so there is no reentrancy surface. And every state change emits an event, for example PaymentRequested or DeliveryConfirmed: that is the audit trail anyone in the consortium can replay.",
+  ]);
+});
+
+// 7. From business rule to smart contract check
+add("Design", async (s) => {
+  s.addText("From business rule to smart contract check", { placeholder: "title" });
+  const M = (t) => mono(t, { fontSize: 8.5 });
+  const E = (t) => mono(t, { fontSize: 8.5, bold: true, color: HEX.dk2 });
+  const FN = (...ls) => ({ text: ls.map((l, k) => ({ text: l, options: { fontFace: MONO, fontSize: 8.5, breakLine: k < ls.length - 1 } })), options: {} });
+  booktabs(s, ["Business rule", "Contract.function", "If broken (error)"], [
+    ["Pay only after verified delivery (delivered and invoice verified)", M("AmenaPayments.requestPayment"), E("OrderNotPayable")],
+    ["Only the named representative confirms the delivery", M("AmenaProcurement.confirmDelivery"), E("NotOrderBeneficiaryRep")],
+    ["The requester cannot approve their own request", M("AmenaPayments.approveAsTreasurer"), E("RequesterCannotApprove")],
+    ["Strictly above 1,000 TND the controller must also approve, and differ from the treasurer", M("AmenaPayments.approveAsController"), E("ControllerMustDifferFromTreasurer")],
+    ["One payment per order", M("AmenaPayments.requestPayment"), E("PaymentAlreadyExists")],
+    ["Only the bank settles, with its reference hash", M("AmenaPayments.settlePayment"), E("MissingRole")],
+    ["A suspended supplier is not paid", FN("AmenaPayments.requestPayment", "AmenaPayments.settlePayment"), E("SupplierSuspended")],
+  ], { x: 0.4, y: 0.92, w: 9.2, colW: [3.75, 2.85, 2.6], fontSize: 10, rowH: 0.44 });
+  text(s, [{ text: "A broken rule reverts the whole transaction: ", options: { bold: true, color: NAVY } },
+    { text: "no state change, and the attempt is still visible (demo step [4]: OrderNotPayable). Above 1,000 TND, a payment without the controller's approval stays Requested and cannot be settled.", options: {} }],
+  { x: 0.4, y: 4.62, w: 9.2, h: 0.6, fontSize: 10, objectName: "Revert note" });
+  notes(s, ROUA, "1 min 5 s", [
+    "This table is the heart of our design: each business rule from Part 2 becomes a check in a smart contract function, with a named error when the rule is broken.",
+    "Pay only after verified delivery: requestPayment asks AmenaProcurement whether the order is payable, otherwise OrderNotPayable. Only the named representative can confirm the delivery: confirmDelivery, otherwise NotOrderBeneficiaryRep.",
+    "The requester cannot approve: RequesterCannotApprove. Strictly above 1,000 TND the controller must also approve, and must be a different person from the treasurer: ControllerMustDifferFromTreasurer. One payment per order: PaymentAlreadyExists. Only the bank settles: MissingRole for anyone else. And since the audit, a suspended supplier is not paid: SupplierSuspended, checked at request and at settlement.",
+    "When a rule is broken, the whole transaction reverts and nothing changes, but the attempt is visible. Rooya will show one live.",
+    "Handover: Koussay will now present the assets, each smart contract in detail, the consensus and the framework study.",
   ]);
 });
 
@@ -864,12 +890,13 @@ add("Conclusion", async (s) => {
   }
   const a = block(s, 0.6, 3.6, 8.8, 0.95, "Main message", "Main message", "alert");
   text(s, "No single organisation can produce, rewrite or block the record of how donated money is spent.", { x: a.x, y: a.y - 0.04, w: a.w, h: a.h - 0.1, fontSize: 13, bold: true, italic: true, color: NAVY, align: "center", valign: "middle", objectName: "Conclusion message" });
-  text(s, "Thank you. Questions?", { x: 0.6, y: 4.7, w: 8.8, h: 0.45, fontSize: 18, color: NAVY, align: "center", objectName: "Thanks" });
+  text(s, "AMENA – Accountable Multi-party Endorsement Network for Aid  ·  Every dinar, traced.", { x: 0.6, y: 4.62, w: 8.8, h: 0.28, fontSize: 11, italic: true, color: MUTED, align: "center", objectName: "Conclusion name" });
+  text(s, "Thank you. Questions?", { x: 0.6, y: 4.9, w: 8.8, h: 0.4, fontSize: 18, color: NAVY, align: "center", objectName: "Thanks" });
   notes(s, GHAYTH, "30 s", [
-    "To conclude. AMENA enforces the rule 'pay a supplier only after verified delivery' in code, with the 1,000 TND controller rule and bank-only settlement, without cryptocurrency and without personal data on-chain.",
+    "To conclude. AMENA, the Accountable Multi-party Endorsement Network for Aid, enforces the rule 'pay a supplier only after verified delivery' in code, with the 1,000 TND controller rule and bank-only settlement, without cryptocurrency and without personal data on-chain.",
     "We audited it: unauthorised operations rejected went from 69.7 to 100 percent, for under 3 percent more gas.",
     "And it is really federated: four QBFT validators, final in about two seconds, still working with one member down.",
-    "No single organisation can produce, rewrite or block the record of how donated money is spent. Thank you; we are happy to take your questions.",
+    "No single organisation can produce, rewrite or block the record of how donated money is spent. Every dinar, traced. Thank you; we are happy to take your questions.",
   ]);
 });
 

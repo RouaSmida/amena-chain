@@ -1,5 +1,6 @@
 ---
-title: AMENA – every dinar, traced
+title: AMENA – Accountable Multi-party Endorsement Network for Aid
+tagline: Every dinar, traced.
 subtitle: Federated blockchain for traceable charity donations
 team: Roua Smida, Ghayth Hajji, Koussay Ghanmi, Rooya Jelassi
 course: Blockchain, Tunis Business School
@@ -21,7 +22,7 @@ The legal context limits what a technical solution may do. Associations are gove
 
 ## 1.2 AMENA
 
-AMENA ("every dinar, traced"; called *Transparent Charity Donations* in Parts 1 and 2) is a **federated, permissioned blockchain** shared by the organisations that handle donated money: NGOs, a partner bank and the regulator.
+AMENA (*Accountable Multi-party Endorsement Network for Aid*; tagline "Every dinar, traced."; called *Transparent Charity Donations* in Parts 1 and 2) is a **federated, permissioned blockchain** shared by the organisations that handle donated money: NGOs, a partner bank and the regulator. The name also comes from the Tunisian word "amena" (trust, safekeeping).
 
 - **The bank moves the money.** Real money (TND) moves through the partner bank. The ledger records each step of spending and enforces the approval rules in smart contracts.
 - **No personal data on-chain.** Participants are pseudonymous addresses. Invoices, delivery receipts and bank statements stay off-chain, and only their SHA-256 hash is recorded.

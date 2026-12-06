@@ -1,10 +1,12 @@
-# AMENA pitch: speakers, slides and timing (25 minutes)
+# AMENA – Accountable Multi-party Endorsement Network for Aid
+
+*Every dinar, traced.* Pitch: speakers, slides and timing (25 minutes).
 
 Deck: [AMENA_Presentation.pptx](AMENA_Presentation.pptx) (PDF: [AMENA_Presentation.pdf](AMENA_Presentation.pdf)), 24 slides. Every slide has speaker notes in PowerPoint (View → Notes). Each note starts with the speaker and the target time, and is written for that time, about 1 minute per slide.
 
 | Order | Speaker | Slides | Target | Ends at |
 |---|---|---|---|---|
-| 1 | Roua Smida | 1–7: title, outline, problem, solution, business network, participants and roles, why federated | 5 min | 5:00 |
+| 1 | Roua Smida | 1–7: title, outline, problem, solution, why federated, how the 3 smart contracts work together, from business rule to smart contract check | 5 min | 5:00 |
 | 2 | Koussay Ghanmi | 8–14: assets, contracts overview, AmenaRoles, AmenaProcurement, AmenaPayments, consensus, framework study | 6 min | 11:00 |
 | 3 | Rooya Jelassi | 15–17: scenario walkthrough, live demo part 1 (deploy and run), live demo part 2 (stop one node) | 7 min | 18:00 |
 | 4 | Ghayth Hajji | 18–24: audit method, findings v1 vs v2, AI tools comparison, KPIs Hardhat, KPIs Besu, limits, conclusion | 6 min | 24:00 |
@@ -25,13 +27,13 @@ Questions come after the talk ([QA.md](QA.md)).
 
 | Slide | Time | Talking points |
 |---|---|---|
-| 1 Title | 0:20 | Team AMENA: Roua, Ghayth, Koussay, Rooya. "AMENA" means trust; the motto is "every dinar, traced". AMENA is a federated blockchain that traces charity donations in Tunisia, from the payment to the goods delivered. It was called "Transparent Charity Donations" in Parts 1 and 2. |
-| 2 Outline | 0:30 | The talk follows the 3 phases of the assignment: design, development, evaluation. Who presents what. Questions at the end. |
-| 3 Problem | 0:50 | Donors do not know whether the money reached the charity, was spent as promised, or bought goods that were delivered. The four problems from Part 1: fake campaigns, diverted funds, fake invoices through collusion, weak reporting. The law: Decree-Law 2011-88, Organic Law 2004-63, anti-money-laundering duties on banks. So money stays in the bank and personal data stays off the ledger. |
-| 4 Solution | 0:55 | A shared ledger that no single organisation controls. Core rule: pay a supplier only after an independent representative co-signs the delivery and the invoice is verified. The 5-step flow; the controller co-signs strictly above 1,000 TND. No cryptocurrency, no personal data on-chain, every step signed. Honest limit: the oracle problem. |
-| 5 Business network | 0:50 | Members run a validator and govern: NGO A, NGO B, the bank, the regulator. Control functions: the controller checks before, the auditor after. Users have roles but no node. The confirming parties are independent of the NGO. |
-| 6 Participants and roles | 0:55 | Each role, who issues the identity, and what the role does. The finance officer and the treasurer are different people. The bank approves suppliers. The regulator issues identities to the controller, the auditor and the representatives. On-chain, an address is a pseudonym. Since v2, independent roles cannot be combined. |
-| 7 Why federated | 0:40 | Public fails: anonymous participants, all data visible, crypto fees. Private fails: the operator can rewrite its own records. Federated: known members, 3 of 4 validators per block, no fees, immediate finality. *Handover:* "Koussay will now present the assets, the contracts and the consensus." |
+| 1 Title | 0:20 | Team AMENA: Roua, Ghayth, Koussay, Rooya. AMENA = Accountable Multi-party Endorsement Network for Aid; tagline "Every dinar, traced."; the name also comes from the Tunisian word "amena" (trust, safekeeping). A federated blockchain that traces charity donations in Tunisia. Called "Transparent Charity Donations" in Parts 1 and 2. |
+| 2 Outline | 0:25 | The 3 phases of the assignment: design, development, evaluation. Who presents what (no minutes on the slide). Questions at the end. |
+| 3 Problem | 0:45 | Donors do not know whether the money reached the charity, was spent as promised, or bought goods that were delivered. Fake campaigns, diverted funds, fake invoices through collusion, weak reporting. The law (Decree-Law 2011-88, Organic Law 2004-63, AML duties on banks): money stays in the bank, personal data off the ledger. |
+| 4 Solution | 0:50 | A shared ledger no single organisation controls. One sentence on the participants (members who run nodes: two NGOs, the bank, the regulator; the independent controller and auditor; app users: donors, suppliers, beneficiary representatives). Core rule: pay only after an independent representative co-signs the delivery and the invoice is verified; controller co-signs strictly above 1,000 TND; only the bank settles. No cryptocurrency, no personal data on-chain, every step signed. Oracle problem. |
+| 5 Why federated | 0:40 | Public fails: anonymous participants, all data visible, crypto fees. Private fails: the operator can rewrite its own records. Federated: known members, 3 of 4 validators per block, no fees, immediate finality. Bridge: the rules are enforced by smart contracts. |
+| 6 How the 3 smart contracts work together | 0:55 | AmenaProcurement (orders and evidence), AmenaPayments (payments), AmenaRoles (role registry). requestPayment reads `isPayable` and `getOrder` from AmenaProcurement; every restricted function calls `hasRole` on AmenaRoles. Calls go one way and are read-only (no reentrancy surface). Every state change emits an event: the audit trail. |
+| 7 From business rule to smart contract check | 1:05 | Read the table: each rule, the function that checks it, and the error if broken: `OrderNotPayable`, `NotOrderBeneficiaryRep`, `RequesterCannotApprove`, `ControllerMustDifferFromTreasurer`, `PaymentAlreadyExists`, `MissingRole`, `SupplierSuspended`. A broken rule reverts the whole transaction; Rooya will show one live. *Handover:* "Koussay will now present the assets, each smart contract in detail, the consensus and the framework study." |
 
 ## 2. Koussay Ghanmi: slides 8–14 (6:00)
 

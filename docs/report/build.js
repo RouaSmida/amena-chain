@@ -238,7 +238,8 @@ function titlePage(meta) {
   const p = (text, opts = {}, run = {}) => new d.Paragraph({ alignment: d.AlignmentType.CENTER, ...opts, children: [new d.TextRun({ text, ...run })] });
   return [
     p("", { spacing: { before: 2600 } }),
-    p(meta.title, { spacing: { after: 200 } }, { size: 56, bold: true, color: ACCENT }),
+    p(meta.title, { spacing: { after: 200 } }, { size: 48, bold: true, color: ACCENT }),
+    ...(meta.tagline ? [p(meta.tagline, { spacing: { after: 200 } }, { size: 30, italics: true, color: ACCENT })] : []),
     p(meta.subtitle, { spacing: { after: 600 },
       border: { bottom: { style: d.BorderStyle.SINGLE, size: 12, color: ACCENT, space: 12 } } }, { size: 30, color: "404040" }),
     p("Final project report", { spacing: { after: 900 } }, { size: 26, italics: true }),
@@ -299,7 +300,7 @@ function build() {
       { properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: 1300, bottom: 1300, left: MARGIN, right: MARGIN },
           pageNumbers: { start: 1 } } },
         headers: { default: new d.Header({ children: [new d.Paragraph({ alignment: d.AlignmentType.RIGHT,
-          children: [new d.TextRun({ text: "AMENA – every dinar, traced", size: 16, color: "808080" })] })] }) },
+          children: [new d.TextRun({ text: "AMENA – Accountable Multi-party Endorsement Network for Aid", size: 16, color: "808080" })] })] }) },
         footers: { default: new d.Footer({ children: [new d.Paragraph({ alignment: d.AlignmentType.CENTER,
           children: [new d.TextRun({ children: [d.PageNumber.CURRENT], size: 18, color: "808080" })] })] }) },
         children: content },
