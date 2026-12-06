@@ -581,8 +581,9 @@ add("Development", async (s) => {
   s.addText("Scenario: a 2,500 TND food order, step by step", { placeholder: "title" });
   text(s, [
     { text: "The order is above 1,000 TND, so the controller must also approve. ", options: {} },
-    { text: "Each step is one signed transaction.", options: { color: MUTED } },
-  ], { x: MX, y: 1.35, w: CW, h: 0.45, fontSize: 19, valign: "middle", objectName: "Scenario subtitle" });
+    { text: "Each step is one signed transaction.", options: { color: MUTED, breakLine: true } },
+    { text: "The order goes through the three phases below, and the supplier is paid only at the end.", options: { bold: true } },
+  ], { x: MX, y: 1.27, w: CW, h: 0.8, fontSize: 18, valign: "middle", paraSpaceAfter: 2, objectName: "Scenario subtitle" });
   const phases = [
     { t: "1  Order and delivery", ic: fa.FaTruck, col: HEX.accent1, steps: [
       ["The finance officer", " issues the order to an approved supplier."],
@@ -601,17 +602,17 @@ add("Development", async (s) => {
       ["The bank", " pays and records its reference."],
     ] },
   ];
-  const gap = 0.4, cw = (CW - 2 * gap) / 3, top = 1.95, ch = 3.85;
+  const gap = 0.4, cw = (CW - 2 * gap) / 3, top = 2.2, ch = 3.65;
   let n = 0;
   for (let i = 0; i < 3; i++) {
     const p = phases[i], x = MX + i * (cw + gap);
     card(s, x, top, cw, ch, `Phase ${i + 1} card`, { top: p.col });
     await badge(s, p.ic, x + 0.2, top + 0.25, 0.55, `Phase ${i + 1}`, p.col);
     heading(s, p.t, x + 0.9, top + 0.3, cw - 1.0, { fontSize: 20, objectName: `Phase ${i + 1} title` });
-    const rowH = 0.7;
+    const rowH = 0.66;
     p.steps.forEach(([who, what], k) => {
       n++;
-      const y = top + 1.05 + k * rowH;
+      const y = top + 0.95 + k * rowH;
       s.addShape(pres.shapes.OVAL, { x: x + 0.25, y: y + 0.05, w: 0.4, h: 0.4, fill: { color: NAVY }, line: { type: "none" }, objectName: `Step ${n} circle` });
       text(s, String(n), { x: x + 0.25, y: y + 0.05, w: 0.4, h: 0.4, fontSize: 14, bold: true, color: WHITE, align: "center", valign: "middle", objectName: `Step ${n} number` });
       text(s, [
@@ -621,7 +622,7 @@ add("Development", async (s) => {
     });
     if (i < 2) await glyph(s, fa.FaChevronRight, x + cw + 0.08, top + ch / 2 - 0.12, 0.24, `Arrow ${i + 1}`, HEX.accent3);
   }
-  const by = 6.0, bh = 0.85;
+  const by = 6.05, bh = 0.8;
   const bw = 2 * cw + gap, tx = MX + 2 * (cw + gap);
   card(s, MX, by, bw, bh, "Rejected attempt card", { warm: true, left: "C25E00" });
   await badge(s, fa.FaBan, MX + 0.25, by + 0.15, 0.55, "Rejected attempt", "C25E00");
