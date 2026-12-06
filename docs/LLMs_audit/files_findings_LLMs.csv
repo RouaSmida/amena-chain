@@ -1,0 +1,38 @@
+﻿ID,Issue,Category,Severity,Location (v1),Fix (v2),Status,Evidence,ChatGPT,Gemini,Copilot
+AUD-01,"A supplier suspended after order acceptance can still submit delivery and invoice evidence, and its payment can still be requested and settled.",Access control / state,High,"AmenaPayments.requestPayment, settlePayment; AmenaProcurement.submitDeliveryReceipt, submitInvoice",Re-check SUPPLIER_ROLE at supplier and payment steps; preserve bank rejection.,Fixed,"A01–A04 succeed on v1, rejected on v2; 2 step-3 tests fail on v1",✓,✓,✓
+AUD-02,"Conflicting roles can be combined: supplier and representative can be the same account, and a finance officer can also be the supplier.",Admin / role risks,High,AmenaRoles role administration; AmenaProcurement.createOrder,"Enforce role exclusivity for supplier, beneficiary rep, auditor, and admin roles.",Fixed,"A06–A08 succeed on v1, rejected on v2",✓,✓,✓
+AUD-03,A removed beneficiary representative can still confirm or dispute an order designated to them.,Access control,Medium,"AmenaProcurement.confirmDelivery, disputeDelivery",Require the caller to still hold BENEFICIARY_REP_ROLE.,Fixed,"A05 succeeds on v1, rejected on v2",✓,✓,✓
+AUD-04,An admin can grant itself operational roles. Requester/approver separation still prevents that same address from approving its own request; a second address is needed to pass that check.,Admin / role risks,Medium,AmenaRoles (grantRole),Make admin exclusive; use governance multisig and account controls.,Fixed (residual risk documented),"A09 succeeds on v1, rejected on v2",✓,✗,✓
+AUD-05,"The last admin can renounce or lose DEFAULT_ADMIN_ROLE, leaving no account able to administer roles.",Admin / role risks,Medium,AmenaRoles (inherited renounceRole / revokeRole),Track admin count and prevent removing the last admin.,Fixed,"A10 succeeds on v1, rejected on v2",✗,✗,✗
+AUD-06,Zero addresses are accepted for constructor dependencies and role assignments; admin == bank is also allowed.,Input validation,Low,All constructors; inherited AmenaRoles.grantRole,Reject zero addresses and conflicting admin/bank roles.,Fixed,"3 step-3 tests fail on v1, pass on v2",✓,✓,✓
+AUD-07,AmenaPayments can be wired to a procurement contract using a different role registry.,Input validation / configuration,Low,AmenaPayments constructor,Check procurement.roles() == roles.,Fixed,hardening.test.ts,✗,✗,✓
+AUD-08,NGO roles are not scoped to an organization; an NGO role-holder can act on another NGO's orders.,Access control,Medium,"AmenaProcurement, AmenaPayments (NGO-role functions)",Add organization membership and order ownership; otherwise monitor and audit cross-NGO activity.,Accepted,—,✗,✗,✗
+AUD-09,"Hashes of low-entropy documents or reasons may be guessable, revealing the off-chain content.",Privacy,Low,All bytes32 document/reason hash inputs,Hash the document with a random salt off-chain and retain the salt securely.,Accepted (off-chain),—,✗,✗,✗
+AUD-10,Reentrancy,Reentrancy,Info,—,No action needed for the shown workflow.,No issue,No ETH/token transfers or untrusted callbacks; external contract calls are view calls.,✓,✓,✓
+AUD-11,Integer / amount handling,Integer / amounts,Info,—,No action needed for the shown workflow.,No issue,"Checked arithmetic; payment amount is copied from the order; threshold is strictly greater than 1,000,000 millimes.",✓,✓,✓
+AUD-12,Front-running / transaction ordering,Front-running,Info,—,No action needed for the described races; status checks make the later conflicting transaction revert.,No issue,No on-chain asset transfer or price extraction.,✓,✓,✗
+AUD-13,"A submitted receipt can leave an order stuck if the representative neither confirms nor disputes it: finance cannot cancel while receipt status is Submitted, and the controller can resolve only Disputed receipts.",Denial of service / liveness,Low,"AmenaProcurement.cancelOrder, confirmDelivery, disputeDelivery, resolveDispute",Add a timeout or authorized resolution/cancellation path for receipts left Submitted.,Not fixed in the supplied v1,"cancelOrder rejects Submitted; resolveDispute requires Disputed. This blocks that order, not others.",✗,✓,✗
+AUD-14,Event coverage,Events,Info,—,Consider including a reason hash in DisputeResolved.,No issue,State-changing workflow functions emit events; inherited AccessControl emits role-change events.,✓,✗,✓
+,,,,,,,,,,
+"Legend: ✓ = tool found the issue (or, for AUD-10/11/12/14, checked the area and correctly reported no issue); ✗ = missed it / did not address it. Borderline calls: Copilot AUD-04 and Gemini AUD-02 are weak matches counted as ✓.",,,,,,,,,,
+,,,,,,,,,,
+"EXTRA FINDINGS (reported by a tool, not in our AUD list)",,,,,,,,,,
+Tool,Tool ref,Reported finding,Tool severity,Verdict,Comment,,,,,
+Copilot,AMENA-04,"Rejected payment frees the order, so a second payment request is possible",Medium,Real (design note),"Behaviour is real, but retry after rejection is likely intended (ChatGPT frames it as a business rule). Not a vulnerability; severity over-rated.",,,,,
+Copilot,AMENA-06,Payment amount/supplier are trusted copies; hashes not bound to signed documents,Medium,Real (by design),"Inherent to the off-chain-hash architecture; useful as a documented limitation, over-rated as Medium.",,,,,
+Copilot,AMENA-07,Bank reference hash not unique and not linked to transfer amount/recipient,Low,Real,Valid hardening: add a used-hash mapping. Only Copilot caught it.,,,,,
+Gemini,A-03,No re-check of approver roles / supplier role for Requested or Approved payments,Medium,Partly false alarm,"Approver part is wrong (approval functions are role-gated at call time, and Gemini's own safe list says so). Supplier-at-settlement part duplicates AUD-01.",,,,,
+Gemini,A-04,totalAmount / itemsHash not validated against allocation; colluding finance officer can inflate an order,Low,Real (by design),Allocation/budget control is off-chain; title says 'unbounded' but nothing is unbounded.,,,,,
+Gemini,A-06,OrderIssued event omits beneficiaryRep and issuedBy,Info,Real (cosmetic),Harmless indexing improvement.,,,,,
+ChatGPT,AM-02,Different addresses do not guarantee different people,High,Real (not fixable on-chain),True of any on-chain role model; rated High but it is an off-chain identity-governance issue. Over-rated.,,,,,
+ChatGPT,AM-07,Bank settlement relies entirely on BANK_ROLE trust,Info,Real (by design),Correctly rated Info.,,,,,
+ChatGPT,Obs. A,AUDITOR_ROLE is defined but never used,Info,Real,Good catch; only ChatGPT reported it.,,,,,
+ChatGPT,Obs. B,Document hashes do not prove authenticity,Info,Real (by design),"Same limitation as Copilot AMENA-06, but correctly kept as an observation.",,,,,
+ChatGPT,Obs. C,Rejected payments can be requested again,Info,Real (design note),Correctly framed as a business rule to accept explicitly.,,,,,
+,,,,,,,,,,
+SCORE PER TOOL,,,,,,,,,,
+Tool,"Real issues found (AUD-01–09, 13)",Real issues total,No-issue areas correctly cleared (AUD-10/11/12/14),No-issue areas total,Real extra findings,False alarms,Over-rated extras,,,
+ChatGPT,5,10,4,4,5,0,1,,,
+Gemini,5,10,3,4,2,1,0,,,
+Copilot,6,10,3,4,3,0,2,,,
+"Found by none of the tools: AUD-05, AUD-08, AUD-09. Union of the three tools: 7 of 10 real issues.",,,,,,,,,,
