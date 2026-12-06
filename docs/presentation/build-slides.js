@@ -21,19 +21,19 @@ const OUT_PDF = path.join(DIR, "AMENA_Presentation.pdf");
 const DIAG = path.join(DIR, "diagrams");
 
 const THEME = {
-  name: "AMENA Navy Gold",
+  name: "AMENA Navy Yellow Blue",
   headFontFace: "Calibri",
   bodyFontFace: "Calibri",
   colors: {
-    dk1: "14213D", lt1: "FFFFFF", dk2: "0B1A33", lt2: "EEF2F7",
-    accent1: "D4A017", accent2: "2E5A88", accent3: "44546A", accent4: "B8C4D6", accent5: "D9E1EC", accent6: "FBF3DC",
-    hlink: "2E5A88", folHlink: "44546A",
+    dk1: "0B1A2E", lt1: "FFFFFF", dk2: "0B1A2E", lt2: "EEF3F8",
+    accent1: "FFC400", accent2: "0A6FD6", accent3: "44546A", accent4: "8A96A3", accent5: "D5DEE8", accent6: "FFF1B8",
+    hlink: "0A6FD6", folHlink: "44546A",
   },
 };
 const HEX = THEME.colors;
 const MONO = "Consolas"; // code and function names
-const CODEBG = "E8EDF4"; // light grey behind inline code
-const TERM = "0F1B2E", TERM_TXT = "EEF2F7"; // dark terminal boxes for commands
+const CODEBG = "E6EEF8"; // light grey behind inline code
+const TERM = "081424", TERM_TXT = "EEF3F8"; // dark terminal boxes for commands
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in
@@ -41,7 +41,7 @@ pres.author = "Team AMENA";
 pres.title = "AMENA – Accountable Multi-party Endorsement Network for Aid";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
-const ACC_TXT = "9C7410", ACC_LIGHT = "F2C94C"; // darker gold for text on light backgrounds, lighter gold for text on navy
+const ACC_TXT = "0A6FD6", ACC_LIGHT = "FFC400", SKY = "249DE0", ORANGE = "FF8A1F"; // highlighted words on light backgrounds are blue; yellow text only on navy
 const NAVY = C.text1, ACC = C.accent1, TEAL = C.accent2, MUTED = C.accent3, PALE = C.accent4, RULE = C.accent5, SHADE = C.background2, WHITE = C.background1, WARM = C.accent6;
 
 // ------------------------------------------------------------------ layouts
@@ -51,7 +51,7 @@ pres.defineSlideMaster({
   background: { color: HEX.dk1 },
   objects: [
     { rect: { x: 0, y: 0, w: 0.28, h: 7.5, fill: { color: HEX.accent1 } } },
-    { rect: { x: 0, y: 7.2, w: 13.333, h: 0.3, fill: { color: "1F3256" } } },
+    { rect: { x: 0, y: 7.2, w: 13.333, h: 0.3, fill: { color: "16263F" } } },
     { placeholder: { options: { name: "title", type: "title", x: 0.9, y: 1.1, w: 11.5, h: 1.15, fontSize: 72, bold: true, color: WHITE, align: "left", valign: "bottom", margin: 0 }, text: "" } },
     { placeholder: { options: { name: "body", type: "body", x: 0.9, y: 2.35, w: 11.5, h: 0.6, fontSize: 26, color: WHITE, align: "left", valign: "top", margin: 0 }, text: "" } },
   ],
@@ -61,7 +61,7 @@ pres.defineSlideMaster({
   background: { color: HEX.lt1 },
   objects: [
     { rect: { x: 0, y: 0, w: W, h: BAR_Y, fill: { color: HEX.dk1 } } },
-    { rect: { x: 0, y: BAR_Y, w: W, h: BAR_H, fill: { color: "34496E" } } },
+    { rect: { x: 0, y: BAR_Y, w: W, h: BAR_H, fill: { color: "2A3B55" } } },
     { placeholder: { options: { name: "title", type: "title", x: MX, y: 0.12, w: CW, h: 0.86, fontSize: 30, bold: true, color: WHITE, align: "left", valign: "middle", margin: 0 }, text: "" } },
     { text: { text: "AMENA", options: { x: MX, y: FOOT_Y, w: 3, h: 0.3, fontSize: 11, color: HEX.accent3, align: "left", valign: "middle", margin: 0 } } },
   ],
@@ -79,6 +79,7 @@ async function glyph(slide, Comp, x, y, d, name, hex = HEX.dk1) {
   slide.addImage({ data: await icon(Comp, hex), x, y, w: d, h: d, objectName: name + " icon", altText: "" });
 }
 async function badge(slide, Comp, x, y, d, name, fill = HEX.accent1, hex = "FFFFFF") {
+  if (fill === HEX.accent1 && hex === "FFFFFF") hex = HEX.dk1; // navy icon on yellow
   slide.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color: fill }, line: { type: "none" }, objectName: name + " circle" });
   const pad = d * 0.24;
   slide.addImage({ data: await icon(Comp, hex), x: x + pad, y: y + pad, w: d - 2 * pad, h: d - 2 * pad, objectName: name + " icon", altText: "" });
@@ -106,7 +107,7 @@ function card(slide, x, y, w, h, name, o = {}) {
 }
 function terminal(slide, lines, x, y, w, h, name, fontSize = 15) {
   rect(slide, x, y, w, h, TERM, name + " panel");
-  [HEX.accent1, "F2C94C", HEX.accent2].forEach((c, i) => slide.addShape(pres.shapes.OVAL, { x: x + 0.18 + i * 0.22, y: y + 0.14, w: 0.13, h: 0.13, fill: { color: c }, line: { type: "none" }, objectName: `${name} dot ${i + 1}` }));
+  [HEX.accent1, ORANGE, HEX.accent2].forEach((c, i) => slide.addShape(pres.shapes.OVAL, { x: x + 0.18 + i * 0.22, y: y + 0.14, w: 0.13, h: 0.13, fill: { color: c }, line: { type: "none" }, objectName: `${name} dot ${i + 1}` }));
   text(slide, lines.map((l, k) => ({ text: l, options: { breakLine: k < lines.length - 1 } })), { x: x + 0.22, y: y + 0.42, w: w - 0.35, h: h - 0.5, fontSize, fontFace: MONO, color: TERM_TXT, paraSpaceAfter: 3, objectName: name + " text" });
 }
 function heading(slide, t, x, y, w, o = {}) { text(slide, t, { x, y, w, h: 0.4, fontSize: 20, bold: true, valign: "middle", ...o }); }
@@ -154,7 +155,7 @@ add("Introduction", async (s) => {
   s.addText("Accountable Multi-party Endorsement Network for Aid", { placeholder: "body" });
   text(s, "Every dinar, traced.", { x: 0.9, y: 3.05, w: 11.5, h: 0.55, fontSize: 30, bold: true, italic: true, color: ACC_LIGHT, objectName: "Tagline" });
   rect(s, 0.9, 3.8, 3.2, 0.06, ACC, "Title rule");
-  text(s, "A federated blockchain for traceable charity donations in Tunisia", { x: 0.9, y: 4.05, w: 11.5, h: 0.45, fontSize: 22, color: "DCE3EE", objectName: "Subtitle" });
+  text(s, "A federated blockchain for traceable charity donations in Tunisia", { x: 0.9, y: 4.05, w: 11.5, h: 0.45, fontSize: 22, color: SKY, objectName: "Subtitle" });
   text(s, "Roua Smida  ·  Ghayth Hajji  ·  Koussay Ghanmi  ·  Rooya Jelassi", { x: 0.9, y: 4.85, w: 11.5, h: 0.45, fontSize: 22, bold: true, color: WHITE, objectName: "Authors" });
   text(s, "Blockchain course  ·  Tunis Business School  ·  December 2026", { x: 0.9, y: 5.38, w: 11.5, h: 0.4, fontSize: 18, color: "DCE3EE", objectName: "Institute and date" });
   notes(s, ROUA, "20 s", [
@@ -178,7 +179,7 @@ add("Introduction", async (s) => {
     const y = 1.45 + i * 1.2;
     card(s, MX, y, CW, 1.05, `Outline card ${i + 1}`, { left: fills[i] });
     s.addShape(pres.shapes.OVAL, { x: MX + 0.3, y: y + 0.2, w: 0.65, h: 0.65, fill: { color: fills[i] }, line: { type: "none" }, objectName: `Outline ball ${i + 1}` });
-    text(s, String(i + 1), { x: MX + 0.3, y: y + 0.2, w: 0.65, h: 0.65, fontSize: 24, bold: true, color: WHITE, align: "center", valign: "middle", objectName: `Outline number ${i + 1}` });
+    text(s, String(i + 1), { x: MX + 0.3, y: y + 0.2, w: 0.65, h: 0.65, fontSize: 24, bold: true, color: fills[i] === HEX.accent1 ? NAVY : WHITE, align: "center", valign: "middle", objectName: `Outline number ${i + 1}` });
     text(s, r[0], { x: 1.85, y: y + 0.1, w: W - MX - 1.85 - 0.3, h: 0.48, fontSize: 22, bold: true, valign: "middle", objectName: `Outline item ${i + 1}` });
     text(s, r[1], { x: 1.85, y: y + 0.56, w: W - MX - 1.85 - 0.3, h: 0.38, fontSize: 18, italic: true, color: MUTED, objectName: `Outline detail ${i + 1}` });
   });
@@ -235,7 +236,7 @@ add("Introduction", async (s) => {
     const x = MX + i * 2.37;
     s.addShape(i === 0 ? pres.shapes.PENTAGON : pres.shapes.CHEVRON, { x, y: 3.0, w: 2.6, h: 0.85,
       fill: { color: fills[i] }, line: { type: "none" }, objectName: `Step ${i + 1}` });
-    text(s, steps[i], { x: x + (i ? 0.4 : 0.15), y: 3.0, w: 2.05, h: 0.85, fontSize: 15, bold: true, color: WHITE, align: "center", valign: "middle", objectName: `Step ${i + 1} label` });
+    text(s, steps[i], { x: x + (i ? 0.4 : 0.15), y: 3.0, w: 2.05, h: 0.85, fontSize: 15, bold: true, color: fills[i] === HEX.accent1 ? NAVY : WHITE, align: "center", valign: "middle", objectName: `Step ${i + 1} label` });
   }
   text(s, "Treasurer approves; strictly above 1,000 TND the independent controller co-signs", { x: MX + 3 * 2.37, y: 3.92, w: 4.95, h: 0.55, fontSize: 15, italic: true, color: MUTED, align: "center", objectName: "Approval note" });
   const facts = [
@@ -275,11 +276,11 @@ add("Design", async (s) => {
     const x = MX + i * (cw + 0.3);
     card(s, x, 1.45, cw, 4.55, `${name} card`, good ? { warm: true, top: ACC } : { top: PALE });
     await badge(s, ic, x + cw / 2 - 0.42, 1.75, 0.84, name, good ? HEX.accent1 : HEX.accent4);
-    text(s, name, { x, y: 2.7, w: cw, h: 0.5, fontSize: 26, bold: true, color: good ? ACC : MUTED, align: "center", objectName: `${name} title` });
+    text(s, name, { x, y: 2.7, w: cw, h: 0.5, fontSize: 26, bold: true, color: good ? ACC_TXT : MUTED, align: "center", objectName: `${name} title` });
     const runs = [];
     items.forEach((it, k) => {
       runs.push({ text: `${mark}  `, options: { color: good ? TEAL : PALE, bold: true } });
-      it.forEach((part, j) => runs.push({ text: part, options: { bold: good, color: j === 1 ? ACC : good ? NAVY : MUTED, breakLine: j === it.length - 1 && k < items.length - 1 } }));
+      it.forEach((part, j) => runs.push({ text: part, options: { bold: good, color: j === 1 ? ACC_TXT : good ? NAVY : MUTED, breakLine: j === it.length - 1 && k < items.length - 1 } }));
     });
     text(s, runs, { x: x + 0.3, y: 3.4, w: cw - 0.5, h: 2.5, fontSize: 18, paraSpaceAfter: 12, objectName: `${name} points` });
   }
@@ -308,7 +309,7 @@ add("Design", async (s) => {
   boxes.forEach(([name, fns], i) => {
     rect(s, BX[i], BY, BW, BH, SHADE, `${name} body`);
     rect(s, BX[i], BY, BW, TH, i === 0 ? ACC : NAVY, `${name} header`);
-    text(s, name, { x: BX[i] + 0.15, y: BY, w: BW - 0.3, h: TH, fontSize: 18, bold: true, color: WHITE, valign: "middle", objectName: `${name} title` });
+    text(s, name, { x: BX[i] + 0.15, y: BY, w: BW - 0.3, h: TH, fontSize: 18, bold: true, color: i === 0 ? NAVY : WHITE, valign: "middle", objectName: `${name} title` });
     text(s, fns.map((f, k) => ({ text: f, options: { breakLine: k < fns.length - 1 } })), { x: BX[i] + 0.15, y: BY + TH + 0.1, w: BW - 0.3, h: BH - TH - 0.15, fontSize: 14, fontFace: MONO, lineSpacingMultiple: 0.95, objectName: `${name} functions` });
   });
   const AY = BY + 1.25;
@@ -521,7 +522,7 @@ add("Design", async (s) => {
   stats.forEach((st, i) => {
     const y = 2.0 + i * 1.6;
     card(s, MX, y - 0.08, 3.85, 1.5, `Consensus stat ${i + 1} card`, { left: i === 2 ? TEAL : ACC });
-    text(s, st[0], { x: MX + 0.3, y, w: 3.45, h: 0.75, fontSize: 44, bold: true, color: ACC, valign: "middle", objectName: `Consensus stat ${i + 1}` });
+    text(s, st[0], { x: MX + 0.3, y, w: 3.45, h: 0.75, fontSize: 44, bold: true, color: ACC_TXT, valign: "middle", objectName: `Consensus stat ${i + 1}` });
     text(s, st[1], { x: MX + 0.3, y: y + 0.72, w: 3.45, h: 0.66, fontSize: 16, color: MUTED, objectName: `Consensus label ${i + 1}` });
   });
   const Q = (t) => ({ text: t, options: { bold: true, color: ACC_TXT, fill: { color: HEX.accent6 } } });
@@ -640,7 +641,7 @@ add("Development", async (s) => {
     card(s, x, 1.38, 2.9, 2.27, `Validator ${i + 1} card`, up ? { top: TEAL } : { warm: true, top: ACC });
     await badge(s, up ? fa.FaServer : fa.FaPlugCircleXmark, x + 1.05, 1.55, 0.8, `Validator ${i + 1}`, up ? HEX.dk1 : HEX.accent1);
     text(s, name, { x, y: 2.42, w: 2.9, h: 0.4, fontSize: 21, bold: true, color: up ? NAVY : MUTED, align: "center", objectName: `Validator ${i + 1} name` });
-    text(s, up ? "running" : "stopped", { x, y: 2.82, w: 2.9, h: 0.35, fontSize: 17, italic: up, bold: true, color: up ? TEAL : ACC, align: "center", objectName: `Validator ${i + 1} state` });
+    text(s, up ? "running" : "stopped", { x, y: 2.82, w: 2.9, h: 0.35, fontSize: 17, italic: up, bold: true, color: up ? TEAL : "C25E00", align: "center", objectName: `Validator ${i + 1} state` });
     if (sub) text(s, [code(sub)], { x: x - 0.05, y: 3.2, w: 3.0, h: 0.32, fontSize: 14, color: MUTED, align: "center", objectName: `Validator ${i + 1} note` });
   }
   text(s, [{ text: "3 running ≥ quorum of 3", options: { color: ACC_TXT } }, { text: ": blocks continue", options: {} }], { x: MX, y: 3.8, w: CW, h: 0.5, fontSize: 26, bold: true, align: "center", objectName: "Quorum line" });
@@ -654,7 +655,7 @@ add("Development", async (s) => {
     { b: "3/3", t: "transactions committed" },
     "one may take about 5–6 s: round change when NGO B's turn to propose comes",
     "NGO B restarts and catches up: 3 peers again",
-  ], { x: x + 0.3, y: 5.15, w: w - 0.45, h: 1.65, fontSize: 17, paraSpaceAfter: 6, leadColor: ACC });
+  ], { x: x + 0.3, y: 5.15, w: w - 0.45, h: 1.65, fontSize: 17, paraSpaceAfter: 6, leadColor: ACC_TXT });
   notes(s, ROOYA, "2 min 30 s (demo)", [
     "Now the most important property of a federated ledger: it does not depend on any single member.",
     "[Run docker stop amena-ngo-b] We stop NGO B's validator. Three validators are left, which is still the QBFT quorum of 3 out of 4.",
@@ -679,8 +680,8 @@ add("Evaluation", async (s) => {
   sev.forEach((v, i) => {
     const x = MX + i * 1.18;
     rect(s, x, 4.68, 1.06, 1.05, [ACC, NAVY, TEAL, PALE][i], `Severity ${v[1]}`);
-    text(s, v[0], { x, y: 4.7, w: 1.06, h: 0.62, fontSize: 32, bold: true, color: i === 3 ? NAVY : WHITE, align: "center", valign: "middle", objectName: `Severity ${v[1]} count` });
-    text(s, v[1], { x, y: 5.3, w: 1.06, h: 0.35, fontSize: 15, color: i === 3 ? NAVY : WHITE, align: "center", objectName: `Severity ${v[1]} label` });
+    text(s, v[0], { x, y: 4.7, w: 1.06, h: 0.62, fontSize: 32, bold: true, color: i === 0 || i === 3 ? NAVY : WHITE, align: "center", valign: "middle", objectName: `Severity ${v[1]} count` });
+    text(s, v[1], { x, y: 5.3, w: 1.06, h: 0.35, fontSize: 15, color: i === 0 || i === 3 ? NAVY : WHITE, align: "center", objectName: `Severity ${v[1]} label` });
   });
   text(s, "7 fixed · 3 accepted · 4 no issue", { x: MX, y: 5.9, w: 4.6, h: 0.4, fontSize: 17, italic: true, color: MUTED, objectName: "Findings status" });
   s.addChart(pres.charts.BAR, [
@@ -707,7 +708,7 @@ add("Evaluation", async (s) => {
 // 19. Findings v1 -> v2
 add("Evaluation", async (s) => {
   s.addText("Audit findings: what v1 allowed, what v2 does", { placeholder: "title" });
-  const SV = (t) => ({ text: t, options: { bold: true, color: t === "High" ? HEX.accent1 : t === "Medium" ? HEX.dk1 : HEX.accent3, align: "center" } });
+  const SV = (t) => ({ text: t, options: { bold: true, color: t === "High" ? "C25E00" : t === "Medium" ? HEX.dk1 : HEX.accent3, align: "center" } });
   const F = (t) => code(t);
   const A = (t) => ({ text: [{ text: t.slice(0, 8), options: { bold: true, color: ACC_TXT } }, { text: t.slice(8), options: { bold: true } }], options: {} });
   const FX = (t) => (t.startsWith("Fixed") ? { text: [{ text: "Fixed", options: { bold: true, color: HEX.accent2 } }, { text: t.slice(5), options: {} }], options: {} } : t);
@@ -741,7 +742,7 @@ add("Evaluation", async (s) => {
   const Y = { text: "Yes", options: { align: "center", bold: true, color: HEX.accent2 } };
   const N = { text: "No", options: { align: "center", color: HEX.accent4 } };
   const PT = { text: "Partly", options: { align: "center", italic: true, bold: true, color: ACC_TXT } };
-  const SC = (t, best) => ({ text: t, options: { align: "center", bold: true, fontSize: 17, color: best ? HEX.accent1 : HEX.dk1 } });
+  const SC = (t, best) => ({ text: t, options: { align: "center", bold: true, fontSize: 17, color: best ? ACC_TXT : HEX.dk1 } });
   const C2 = (t) => ({ text: t, options: { align: "center" } });
   const L = (id, t) => ({ text: [code(id), { text: " " + t, options: {} }], options: {} });
   table(s, ["Real issue (v1)", C2("Ours"), C2("ChatGPT"), C2("Gemini"), C2("Copilot")], [
@@ -848,7 +849,7 @@ add("Evaluation", async (s) => {
     const y = 2.05 + i * 1.08;
     rect(s, x0, y, 1.5, 0.92, p[3], `Phase ${i} box`);
     card(s, x0 + 1.5, y, W - MX - x0 - 1.5, 0.92, `Phase ${i} panel`, i === 2 ? { warm: true } : {});
-    text(s, p[0], { x: x0, y, w: 1.5, h: 0.92, fontSize: 28, bold: true, color: WHITE, align: "center", valign: "middle", objectName: `Phase ${i} validators` });
+    text(s, p[0], { x: x0, y, w: 1.5, h: 0.92, fontSize: 28, bold: true, color: p[3] === ACC ? NAVY : WHITE, align: "center", valign: "middle", objectName: `Phase ${i} validators` });
     text(s, p[1], { x: x0 + 1.7, y: y + 0.04, w: W - MX - x0 - 1.8, h: 0.32, fontSize: 15, italic: true, color: MUTED, objectName: `Phase ${i} action` });
     text(s, p[2], { x: x0 + 1.7, y: y + 0.34, w: W - MX - x0 - 1.8, h: 0.6, fontSize: 17, bold: true, objectName: `Phase ${i} result` });
   });

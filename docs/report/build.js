@@ -54,8 +54,8 @@ function renderDiagrams(force) {
 // ------------------------------------------------------------------ helpers
 const FONT = "Calibri";
 const MONO = "Consolas";
-const ACCENT = "14213D";             // navy, as in the slides
-const GOLD = "D4A017", GOLD_TXT = "9C7410", GOLD_TINT = "FBF3DC";
+const ACCENT = "0B1A2E", BLUE = "0A6FD6"; // navy and blue, as in the slides
+const GOLD = "FFC400", GOLD_TXT = "B38600", GOLD_TINT = "FFF1B8";
 const PAGE_W = 11906, MARGIN = 1300; // A4, ~2.3 cm margins
 const TEXT_W = PAGE_W - 2 * MARGIN;  // dxa
 const PX_PER_DXA = 96 / 1440;
@@ -113,7 +113,7 @@ function table(tok, cap) {
   const sum = len.reduce((a, b) => a + b, 0);
   const widths = len.map((l) => Math.round((l / sum) * TEXT_W));
   widths[ncol - 1] += TEXT_W - widths.reduce((a, b) => a + b, 0);
-  const border = { style: d.BorderStyle.SINGLE, size: 4, color: "C9D2DF" };
+  const border = { style: d.BorderStyle.SINGLE, size: 4, color: "C9D3DE" };
   const borders = { top: border, bottom: border, left: border, right: border };
   const headBorders = { ...borders, top: { style: d.BorderStyle.SINGLE, size: 4, color: ACCENT }, bottom: { style: d.BorderStyle.SINGLE, size: 18, color: GOLD } };
   const cell = (tokens, i, header) => new d.TableCell({
@@ -265,7 +265,7 @@ function build() {
   const body = fm ? raw.slice(fm[0].length) : raw;
   const content = blocks(marked.lexer(body, { gfm: true }));
 
-  const heading = (size, before, after, color = ACCENT, rule = false) => ({
+  const heading = (size, before, after, color = BLUE, rule = false) => ({
     run: { font: FONT, size, bold: true, color }, paragraph: { spacing: { before, after }, keepNext: true, keepLines: true, ...(rule ? { border: { bottom: { style: d.BorderStyle.SINGLE, size: 12, color: GOLD, space: 4 } } } : {}) } });
   const doc = new d.Document({
     creator: "Team AMENA",
@@ -275,14 +275,14 @@ function build() {
     styles: {
       default: {
         document: { run: { font: FONT, size: 22 }, paragraph: { spacing: { after: 120, line: 276 } } },
-        heading1: heading(32, 360, 160, ACCENT, true),
+        heading1: heading(32, 360, 160, BLUE, true),
         heading2: heading(26, 280, 120),
-        heading3: heading(23, 220, 100, GOLD_TXT),
+        heading3: heading(23, 220, 100, ACCENT),
       },
       paragraphStyles: [
         { id: "Caption", name: "Caption", basedOn: "Normal", next: "Normal", quickFormat: true,
           run: { font: FONT, size: 18, italics: true, color: "404040" }, paragraph: { spacing: { before: 60, after: 200 } } },
-        { id: "TocHeading", name: "TOC Heading", basedOn: "Normal", run: { font: FONT, size: 32, bold: true, color: ACCENT },
+        { id: "TocHeading", name: "TOC Heading", basedOn: "Normal", run: { font: FONT, size: 32, bold: true, color: BLUE },
           paragraph: { spacing: { before: 0, after: 200 } } },
       ],
     },
