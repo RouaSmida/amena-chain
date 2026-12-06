@@ -1,0 +1,30 @@
+# Command: npx hardhat run scripts/check-aud13.ts   (contracts v2, unchanged; run 2026-12-06 11:22 UTC)
+AUD-13 check on the current contracts (v2), Hardhat in-process network
+
+Case 1: receipt Submitted, the representative does nothing
+  state: order Accepted, receipt Submitted
+  REVERTS   finance officer: cancelOrder  -> InvalidEvidenceStatus
+  REVERTS   controller: resolveDispute(accepted=true)  -> InvalidEvidenceStatus
+  REVERTS   controller: resolveDispute(accepted=false)  -> InvalidEvidenceStatus
+  REVERTS   controller: confirmDelivery  -> NotOrderBeneficiaryRep
+  REVERTS   finance officer: confirmDelivery  -> NotOrderBeneficiaryRep
+  REVERTS   supplier: submitDeliveryReceipt again  -> InvalidEvidenceStatus
+  REVERTS   finance officer: requestPayment  -> OrderNotPayable
+  ALLOWED   representative: confirmDelivery (the only way out)
+  => 0 way(s) out for anyone else than the named representative
+
+Case 2: receipt Submitted, then the representative's role is revoked by the admin
+  state: order Accepted, receipt Submitted
+  REVERTS   finance officer: cancelOrder  -> InvalidEvidenceStatus
+  REVERTS   controller: resolveDispute(accepted=true)  -> InvalidEvidenceStatus
+  REVERTS   controller: resolveDispute(accepted=false)  -> InvalidEvidenceStatus
+  REVERTS   controller: confirmDelivery  -> NotOrderBeneficiaryRep
+  REVERTS   finance officer: confirmDelivery  -> NotOrderBeneficiaryRep
+  REVERTS   supplier: submitDeliveryReceipt again  -> InvalidEvidenceStatus
+  REVERTS   finance officer: requestPayment  -> OrderNotPayable
+  REVERTS   representative (revoked): confirmDelivery  -> MissingRole
+  REVERTS   representative (revoked): disputeDelivery  -> MissingRole
+  => 0 way(s) out; only that same representative, holding the role again, can unblock it; no function reassigns the representative or ends the order by timeout
+
+Other orders are not affected: each order is independent (role granted again, new order):
+  ALLOWED   new order #3: representative confirmDelivery

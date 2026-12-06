@@ -162,4 +162,4 @@ Summary only; the full tables, commands and explanations are in [besu-kpis.md](b
   - `AmenaProcurement.sol:233`: invoice rejection when no invoice is pending.
   The second-receipt case (formerly line 159) is now covered.
 - **Not measured:** maximum throughput and behaviour under load; latency between organisations on separate machines (the Besu network runs on one laptop); a Byzantine (dishonest) validator. Gas on Besu **was** checked: 955,337 for the full scenario, identical to Hardhat.
-- **Cross-check of the audit with ChatGPT, Gemini and Copilot** is still to be filled in by the team in [../AUDIT.md](../AUDIT.md).
+- **Cross-check of the audit with ChatGPT, Gemini and Copilot:** done by Ghayth Hajji on 6 Dec 2026 ([../LLMs_audit/](../LLMs_audit/), summary in [../AUDIT.md](../AUDIT.md)). It is a qualitative comparison, not a measurement: real issues found of 10, our audit 9, Copilot 6, ChatGPT 5, Gemini 5. It raised AUD-13, checked on v2 in [aud13-check.txt](aud13-check.txt).

@@ -22,7 +22,7 @@ A database has one owner who can change or delete records, and in charity the ow
 - **Federated:** known, accountable members admitted by governance, shared control (3 of 4 validators), gas price 0 and immediate finality.
 
 **3. "You claim federated, but everything runs on one laptop, and one account holds the admin role."**
-Correct, and we say so on slide 13 and in the report (§4.7).
+Correct, and we say so on slides 22 and 23 and in the report (§4.7).
 - **What is real:** 4 independent Besu validators with real QBFT consensus. Blocks are proposed in rotation (24/25/25/24 over blocks 1–99). Each block needs 3 of 4 signatures. It survives one node down and halts with two down.
 - **What is simulated:** the 4 organisations are 4 containers on one machine, so there is no network latency between sites. One deployer account stands in for governance.
 - **Target design:** one validator per organisation on its own servers, keys in each organisation's HSM, and an admin role held by a governance multisig of the members. The prototype shows consensus behaviour, not a multi-site deployment.
@@ -90,18 +90,19 @@ It cannot, and we say so. The chain proves *who confirmed what, and when*, not t
 Collusion between several independent parties remains possible, but it is harder and leaves signed evidence.
 
 **13. What did the security audit find?**
-14 findings: 2 High, 4 Medium, 3 Low, 5 Info.
+14 findings: 2 High, 4 Medium, 4 Low, 4 Info.
 - **High:**
   - a supplier suspended by the bank could still be paid (AUD-01);
   - independent roles could be combined, for example the bank approving itself as a supplier, or a supplier confirming its own delivery (AUD-02).
 - 7 were fixed in v2 (AUD-01 to AUD-07).
-- 2 were accepted: no per-NGO scoping (AUD-08), and salted hashes are handled off-chain (AUD-09).
-- 5 checks found no issue: reentrancy, integers, front-running, denial of service, events.
+- 3 were accepted: no per-NGO scoping (AUD-08), salted hashes handled off-chain (AUD-09), and an order that stays blocked if the representative never confirms or disputes (AUD-13, a known limitation; contracts not changed).
+- 4 checks found no issue: reentrancy, integers, front-running, events.
+- Honest point: AUD-13 was missed by our own review and raised by the AI cross-check (Gemini). We checked it on v2 with a script (docs/results/aud13-check.txt).
 
 **Result:** unauthorised operations rejected went from 23/33 (69.7 %) in v1 to 33/33 in v2. The 10 that v1 missed are exactly the audit attacks. The fixes cost +2.79 % gas on the 2,500 TND flow.
 
 **14. Does 33/33 mean the contracts have no vulnerabilities?**
-No. It measures resistance to the 33 *known* attacks we wrote, not how many vulnerabilities remain. The attack tests were also written after v1 was frozen. Branch coverage is 97.5 %, not 100 %. The AI tools cross-check (ChatGPT, Gemini, Copilot) is not completed yet; its columns in AUDIT.md are still empty.
+No. It measures resistance to the 33 *known* attacks we wrote, not how many vulnerabilities remain. The attack tests were also written after v1 was frozen. Branch coverage is 97.5 %, not 100 %. The AI cross-check proves the point: Gemini raised AUD-13, which our own review had missed. Together the three tools found 7 of the 10 real issues; none found AUD-05, AUD-08 or AUD-09.
 
 **15. What is AUD-08, and why not fix it?**
 A finance officer or treasurer of NGO B can act on NGO A's orders. Fixing it needs an organisation model on-chain (`orgOf[account]`, `order.ngo`), checked in every NGO-role function. That is a design change, so we listed it as future work.
@@ -154,7 +155,8 @@ Hardhat runs the same EVM bytecode with instant blocks, so it is fast for 127 te
 - One deployer account stands in for governance.
 - Only NGO A exposes RPC, and there is no account allowlist.
 - The demo uses public Hardhat test keys.
-- The oracle problem remains, and the AI cross-check is not completed.
+- An order can stay blocked if the representative never acts (AUD-13); the fix would be a deadline or a reassignment.
+- The oracle problem remains.
 
 **24. How could this work for real in Tunisia?**
 As designed:

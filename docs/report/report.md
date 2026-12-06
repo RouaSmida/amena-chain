@@ -331,11 +331,12 @@ Table: Business rules and where they are enforced
 | AUD-07 | `AmenaPayments` could be wired to a procurement contract that uses another role registry | Low | Fixed: `RolesMismatch` |
 | AUD-08 | No per-NGO scoping: a finance officer of NGO B can act on NGO A's orders | Medium | **Accepted**: needs an on-chain organisation model; future work |
 | AUD-09 | Hashes of short documents could be guessed by hashing candidate texts | Low | **Accepted**, handled off-chain: hash *document + random salt* |
-| AUD-10–14 | Reentrancy, integer handling, front-running, denial of service, event coverage | Info | No issue found |
+| AUD-13 | An order can stay blocked if the designated representative never confirms or disputes a submitted receipt (no timeout, no reassignment) | Low | **Accepted**: known limitation, contracts unchanged; timeout or reassignment as future work (aud13-check.txt) |
+| AUD-10–12, 14 | Reentrancy, integer handling, front-running, event coverage | Info | No issue found |
 
 Table: Audit findings (details in docs/AUDIT.md)
 
-**Summary:** 14 findings (2 High, 4 Medium, 3 Low, 5 Info). 7 were fixed in v2, 2 were accepted with a mitigation, and 5 checks found no issue. The most important fix is the role-exclusivity rule (AUD-02). It implements in code the independence principle of Section 2.1:
+**Summary:** 14 findings (2 High, 4 Medium, 4 Low, 4 Info). 7 were fixed in v2, 3 were accepted (AUD-08, AUD-09, AUD-13), and 4 checks found no issue. AUD-13 was first marked "no issue" by our review; the AI cross-check (Section 3.5) raised it, and a check on v2 confirmed it. The most important fix is the role-exclusivity rule (AUD-02). It implements in code the independence principle of Section 2.1:
 
 ```solidity
 bool newIsExclusive = isExclusiveRole(role);
@@ -363,7 +364,42 @@ v1 already enforced every rule written in the specification (groups W and B). Ho
 
 ## 3.5 Cross-check of the audit with AI tools
 
-> **[To be completed with the AI tools comparison.]** The audit prompt is in `docs/AUDIT.md`. Each team member runs it on the **v1** contracts in one tool: Koussay Ghanmi in ChatGPT, Rooya Jelassi in Gemini, Ghayth Hajji in Copilot. For each finding AUD-01 to AUD-14 they record whether the tool found it (yes / no / partly) and any new issue it reports. The ChatGPT, Gemini and Copilot columns of `docs/AUDIT.md` are still empty at the time of writing, so no comparison is reported here.
+*Analysis by Ghayth Hajji; raw answers, scores and conclusion in `docs/LLMs_audit/`.* The audit prompt (in `docs/AUDIT.md`) and the **v1** contracts were given to ChatGPT, Gemini and Copilot, each in a new chat and without our findings. Each answer was compared with our list AUD-01 to AUD-14. Our own audit counts as a fourth tool.
+
+| Finding | Our audit | ChatGPT | Gemini | Copilot |
+|---|---|---|---|---|
+| AUD-01 Suspended supplier paid | Yes | Yes | Yes | Yes |
+| AUD-02 Roles combined | Yes | Yes | Partly | Yes |
+| AUD-03 Revoked representative | Yes | Yes | Yes | Yes |
+| AUD-04 Admin runs a payment alone | Yes | Yes | No | Partly |
+| AUD-05 Last admin renounces | Yes | No | No | No |
+| AUD-06 Zero addresses | Yes | Yes | Yes | Yes |
+| AUD-07 Role-registry mismatch | Yes | No | No | Yes |
+| AUD-08 No per-NGO scoping | Yes | No | No | No |
+| AUD-09 Guessable hashes | Yes | No | No | No |
+| AUD-13 Order stuck if representative never acts | No | No | Partly (side remark) | No |
+| AUD-10, 11, 12, 14 cleared (no issue) | 4 / 4 | 4 / 4 | 3 / 4 | 3 / 4 |
+
+Table: Audit findings found by each tool, on the v1 contracts (files_findings_LLMs.csv)
+
+| Tool | Real issues found (of 10) | Real extra findings | False alarms | Over-rated extras |
+|---|---|---|---|---|
+| Our audit | **9** (missed AUD-13) | — | 0 | — |
+| ChatGPT | 5 | 5 | 0 | 1 |
+| Gemini | 5 (including AUD-13) | 2 | 1 | 0 |
+| Copilot | 6 | 3 | 0 | 2 |
+
+Table: Scores of the AI cross-check (the 10 real issues are AUD-01 to AUD-09 and AUD-13)
+
+**Conclusion of the cross-check (shortened from Ghayth Hajji's analysis):**
+- **Copilot** found the most real issues (6 of 10). It alone caught the role-registry mismatch (AUD-07) and the non-unique bank reference hash, but it skipped front-running and over-rated two design notes.
+- **Gemini** alone noticed the stuck-receipt problem (AUD-13), as a side remark. It also had the only false alarm and under-rated AUD-01 and AUD-03.
+- **ChatGPT** gave the clearest attack scenarios, the fullest coverage of admin risk (AUD-04), and cleared all 4 no-issue areas. It over-rated "different addresses are not different people" as High.
+- **Together** the three tools found 7 of the 10 real issues; **none** found AUD-05 (last-admin lockout), AUD-08 (NGO scoping) or AUD-09 (hash salting).
+- **Our audit** found 9 of 10 and tested AUD-01 to AUD-07 with attack, unit or hardening tests, but it missed AUD-13. The tools also added useful extras we did not have: a unique bank reference hash, the unused `AUDITOR_ROLE`, more fields in `OrderIssued`, and an explicit retry-after-rejection rule.
+- **Takeaway:** AI tools are a cheap cross-check that reaches different angles, not a substitute for a tested, project-specific review.
+
+**AUD-13 checked on v2.** A read-only script (`scripts/check-aud13.ts`, output in `docs/results/aud13-check.txt`) tried every way out of a submitted receipt when the representative does nothing. Cancelling the order, resolving it as a dispute, confirming as the controller or the finance officer, resubmitting the receipt and requesting payment all revert. If the representative's role is revoked, the order is blocked until that same representative holds the role again. Other orders are not affected. v2 therefore does not handle AUD-13; it is listed as a known limitation (Section 4.7), and the contracts were not changed.
 
 # 4. Phase 3 – Evaluation
 
@@ -488,7 +524,8 @@ Recovery time therefore grows with the length of the outage. A shorter `requestt
   - Only NGO A exposes JSON-RPC, and there is no account allowlist.
   - The demo accounts use the public Hardhat test keys.
 - **The oracle problem remains.** The chain proves who confirmed a delivery, not that the delivery happened. Independent confirmations reduce this risk but do not remove it.
-- **Coverage and attack tests.** Branch coverage is 97.5 %, not 100 %. The attack tests cover known attacks only, and the AI cross-check is not yet completed (Section 3.5).
+- **Coverage and attack tests.** Branch coverage is 97.5 %, not 100 %. The attack tests cover known attacks only. The AI cross-check (Section 3.5) found one issue our own review had missed (AUD-13).
+- **An order can stay blocked (AUD-13).** If the designated representative never confirms or disputes a submitted receipt, nobody else can move the order forward or cancel it. No money is lost (nothing is paid), but the order is stuck. The contracts were not changed for this.
 
 ## 4.8 Future work
 
@@ -496,7 +533,9 @@ Recovery time therefore grows with the length of the outage. A shorter `requestt
 2. **Remaining contracts:** implement Campaign (allocations with a spending ceiling checked by `createOrder`), Donation (bank-confirmed donations and refunds) and Audit (attestations), as designed in Section 2.4.
 3. **Governance:** replace the single admin with a multisig of the members, and use QBFT validator voting to admit a new NGO.
 4. **Multi-site deployment:** run one validator per organisation on separate machines, with one RPC node per member, TLS, and an account allowlist. Then measure latency between sites, maximum throughput, and a Byzantine validator scenario. Tune `requesttimeoutseconds` and measure the effect on recovery time.
-5. **Off-chain layer:** a document store that hashes *document + salt* (AUD-09), and portals for donors, suppliers and representatives.
+5. **Liveness of orders (AUD-13):** a deadline after which the controller can resolve a pending receipt, or a governed reassignment of the representative.
+6. **Smaller audit extras:** unique bank reference hash, use or removal of `AUDITOR_ROLE`, more fields in `OrderIssued` (from the AI cross-check).
+7. **Off-chain layer:** a document store that hashes *document + salt* (AUD-09), and portals for donors, suppliers and representatives.
 
 # 5. Conclusion
 

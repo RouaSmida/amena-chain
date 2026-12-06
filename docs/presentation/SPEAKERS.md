@@ -1,133 +1,68 @@
-# AMENA pitch: speakers and talking points
+# AMENA pitch: speakers, slides and timing (25 minutes)
 
-Deck: [AMENA_Presentation.pptx](AMENA_Presentation.pptx) (PDF: [AMENA_Presentation.pdf](AMENA_Presentation.pdf)), 14 slides. Each slide's full speaker notes are in PowerPoint (View → Notes).
+Deck: [AMENA_Presentation.pptx](AMENA_Presentation.pptx) (PDF: [AMENA_Presentation.pdf](AMENA_Presentation.pdf)), 24 slides. Every slide has speaker notes in PowerPoint (View → Notes). Each note starts with the speaker and the target time, and is written for that time, about 1 minute per slide.
 
-| Order | Speaker | Slides | Time |
-|---|---|---|---|
-| 1 | Roua Smida | 1–5: intro, problem, solution, business network, why federated | about 3 min |
-| 2 | Koussay Ghanmi | 6–9: assets, smart contracts, consensus, framework study | about 3 min |
-| 3 | Rooya Jelassi | 10–11: scenario and live demo | about 2 min + 5 min demo |
-| 4 | Ghayth Hajji | 12–14: security audit, KPIs, limits and conclusion | about 3 min |
+| Order | Speaker | Slides | Target | Ends at |
+|---|---|---|---|---|
+| 1 | Roua Smida | 1–7: title, outline, problem, solution, business network, participants and roles, why federated | 5 min | 5:00 |
+| 2 | Koussay Ghanmi | 8–14: assets, contracts overview, AmenaRoles, AmenaProcurement, AmenaPayments, consensus, framework study | 6 min | 11:00 |
+| 3 | Rooya Jelassi | 15–17: scenario walkthrough, live demo part 1 (deploy and run), live demo part 2 (stop one node) | 7 min | 18:00 |
+| 4 | Ghayth Hajji | 18–24: audit method, findings v1 vs v2, AI tools comparison, KPIs Hardhat, KPIs Besu, limits, conclusion | 6 min | 24:00 |
+| | | Margin | about 1 min | 25:00 |
 
-Total: about 11 minutes of talk plus a 5-minute demo, then questions ([QA.md](QA.md)).
+Questions come after the talk ([QA.md](QA.md)).
 
 **Rules for everyone**
 - Use only the numbers on the slides. They all come from `docs/results/`.
 - Say "4 validators in Docker **on one laptop**". Never say "multi-site", and never call 9.3 tx/s a throughput.
 - Hardhat timings are never consensus performance.
-- End with the handover sentence, so the next speaker starts on time.
+- Watch the "Ends at" column. If you are more than 30 s late, shorten your last slide, not the demo.
+- End with the handover sentence.
 
 ---
 
-## 1. Roua Smida (slides 1–5, about 3 min)
+## 1. Roua Smida: slides 1–7 (5:00)
 
-**Slide 1: Title (20 s)**
-- We are team AMENA: Roua, Ghayth, Koussay and Rooya.
-- "Every dinar, traced." AMENA is a federated blockchain that traces charity donations in Tunisia, from the donor's payment to the goods delivered.
-- In Parts 1 and 2 the project was called "Transparent Charity Donations".
+| Slide | Time | Talking points |
+|---|---|---|
+| 1 Title | 0:20 | Team AMENA: Roua, Ghayth, Koussay, Rooya. "AMENA" means trust; the motto is "every dinar, traced". AMENA is a federated blockchain that traces charity donations in Tunisia, from the payment to the goods delivered. It was called "Transparent Charity Donations" in Parts 1 and 2. |
+| 2 Outline | 0:30 | The talk follows the 3 phases of the assignment: design, development, evaluation. Who presents what. Questions at the end. |
+| 3 Problem | 0:50 | Donors do not know whether the money reached the charity, was spent as promised, or bought goods that were delivered. The four problems from Part 1: fake campaigns, diverted funds, fake invoices through collusion, weak reporting. The law: Decree-Law 2011-88, Organic Law 2004-63, anti-money-laundering duties on banks. So money stays in the bank and personal data stays off the ledger. |
+| 4 Solution | 0:55 | A shared ledger that no single organisation controls. Core rule: pay a supplier only after an independent representative co-signs the delivery and the invoice is verified. The 5-step flow; the controller co-signs strictly above 1,000 TND. No cryptocurrency, no personal data on-chain, every step signed. Honest limit: the oracle problem. |
+| 5 Business network | 0:50 | Members run a validator and govern: NGO A, NGO B, the bank, the regulator. Control functions: the controller checks before, the auditor after. Users have roles but no node. The confirming parties are independent of the NGO. |
+| 6 Participants and roles | 0:55 | Each role, who issues the identity, and what the role does. The finance officer and the treasurer are different people. The bank approves suppliers. The regulator issues identities to the controller, the auditor and the representatives. On-chain, an address is a pseudonym. Since v2, independent roles cannot be combined. |
+| 7 Why federated | 0:40 | Public fails: anonymous participants, all data visible, crypto fees. Private fails: the operator can rewrite its own records. Federated: known members, 3 of 4 validators per block, no fees, immediate finality. *Handover:* "Koussay will now present the assets, the contracts and the consensus." |
 
-**Slide 2: Problem (40 s)**
-- Donors cannot see whether their money reached the charity, was spent on the promised project, or bought goods that were really delivered.
-- From Part 1: fake campaigns, diverted funds, fake or inflated invoices (often through collusion between NGO staff and suppliers), and weak reporting.
-- Legal context: Decree-Law 2011-88 (associations), Organic Law 2004-63 (personal data), and anti-money-laundering duties on banks.
-- Therefore real money stays in the bank, and personal data stays off the ledger.
+## 2. Koussay Ghanmi: slides 8–14 (6:00)
 
-**Slide 3: Solution (45 s)**
-- A shared ledger that no single organisation controls.
-- Core rule: a supplier is paid only after an independent representative co-signs the delivery and the invoice is verified.
-- Approvals: the treasurer approves. Strictly above 1,000 TND, the independent controller must also co-sign. Only the bank settles.
-- No cryptocurrency, no personal data on-chain (only document hashes), and every step is signed.
-- Honest limit: the chain proves *who confirmed what, and when*, not that the goods arrived. That is why the confirmations come from independent parties.
+| Slide | Time | Talking points |
+|---|---|---|
+| 8 Assets | 0:45 | Only the fields needed to enforce the rules go on-chain. Implemented assets: the purchase order (with receipt and invoice evidence and their states), the payment (amount copied from the order) and the supplier (a role given by the bank). The other assets are design only. Amounts are in millimes. |
+| 9 Contracts overview | 0:40 | 5 contracts in the design; 3 implemented (Solidity 0.8.28 + OpenZeppelin). Dependencies go one way, calls between contracts are read-only (no reentrancy surface), and an event is emitted on every state change. |
+| 10 AmenaRoles | 0:45 | grant, revoke, renounce and hasRole. The bank is the admin of SUPPLIER_ROLE. v2 rules: exclusive roles (RoleConflict) and the last admin cannot be removed. Prototype: one deployer is the admin; target design: a multisig. |
+| 11 AmenaProcurement | 0:55 | The order states. createOrder checks that the supplier is approved and records the named representative. Only that representative confirms or disputes; the controller resolves disputes. The invoice comes only after delivery. isPayable is what the payment contract reads. |
+| 12 AmenaPayments | 0:55 | The payment states. requestPayment: the order must be payable, one active payment per order, and the amount is read from the order. The treasurer cannot be the requester. Above 1,000,000 millimes the controller must also approve, and must differ from the treasurer. A rejection frees the order. Only the bank settles, with a reference hash. v2 re-checks that the supplier is not suspended. |
+| 13 Consensus | 0:50 | QBFT: proposers rotate; a block is final with 3 of 4, so there are no forks. n = 3f + 1 = 4, so f = 1, crash or dishonest. PoW and PoS need a token; Raft tolerates crashes only, but our threat model includes a dishonest member. |
+| 14 Framework study | 0:50 | Part 2 chose Fabric. Comparison of 4 platforms: Besu + QBFT is the only one that meets all the constraints. Fabric is valid, but the Chapter 5 orderers tolerate crashes only and it means a new stack. Hedera and Ethereum are public and need a coin. Hardhat for tests, the same contracts on Besu. *Handover:* "Rooya will now walk through the scenario and run the live demo." |
 
-**Slide 4: Business network (40 s)**
-- Network members run a validator and govern: NGO A, NGO B, the partner bank and the regulator.
-- Control functions: the controller checks *before* money moves; the auditor checks *after*.
-- Users have roles but no node: donors, suppliers (approved by the bank), and beneficiary representatives (appointed outside the NGO).
-- So one dishonest NGO officer cannot pay a fake supplier alone.
+## 3. Rooya Jelassi: slides 15–17 (7:00)
 
-**Slide 5: Why federated (35 s)**
-- **Public:** participants are anonymous, all data is visible, and fees are paid in cryptocurrency.
-- **Private:** one operator could rewrite its own records, so the trust problem stays.
-- **Federated:** known, accountable members; a block needs 3 of the 4 validators; no fees; immediate finality.
-- *Handover:* "Koussay will now present the assets, the contracts and the consensus."
+| Slide | Time | Talking points |
+|---|---|---|
+| 15 Scenario | 1:00 | 2,500 TND food order, so the controller is needed. Walk through the sequence diagram. The red part: an early request is rejected with `OrderNotPayable`, and nothing changes. The co-signature, the invoice, the request (amount from the order), then the treasurer, the controller and bank settlement. 10 transactions (9 at or below 1,000 TND). |
+| 16 Live demo 1/2 | 3:30 | Start the network, deploy, run the scenario. Point at step [4] REJECTED, the tx hashes, the blocks, the rotating proposer and the final Settled state. See [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for the exact commands and words. |
+| 17 Live demo 2/2 | 2:30 | Stop NGO B: 3 of 4 is still a quorum, so 3/3 transactions commit. One transaction may take about 5–6 s (round change). Restart NGO B. Do not stop a second node. *Handover:* "Ghayth will now present the security audit and the evaluation." |
 
----
+Keep the demo window at a large font size. Switch back to slide 17 before handing over.
 
-## 2. Koussay Ghanmi (slides 6–9, about 3 min)
+## 4. Ghayth Hajji: slides 18–24 (6:00)
 
-**Slide 6: Assets (40 s)**
-- On-chain we store only what is needed to enforce the rules; documents stay off-chain behind a SHA-256 hash.
-- Implemented assets:
-  - purchase order: Issued → Accepted → Delivered, with receipt and invoice evidence;
-  - payment: Requested → Approved → Settled, with the amount copied from the order;
-  - supplier: approved or suspended by the bank.
-- Design only: campaign, donation, budget allocation, milestone, audit attestation.
-- Amounts are in millimes (1 TND = 1,000 millimes), so there are no decimals.
-
-**Slide 7: Smart contracts (50 s)**
-- The design has 5 business contracts. For the required scenario we implemented 3, in Solidity 0.8.28 with OpenZeppelin.
-- **AmenaRoles:** who may do what. The bank administers the supplier role, and since the audit, independent roles cannot be combined.
-- **AmenaProcurement:** orders, delivery receipt, co-signature or dispute, and invoice verification.
-- **AmenaPayments:** request, approvals, rejection and bank settlement.
-- Dependencies go one way, and calls between contracts are read-only. Every state change emits an event, and those events are the audit trail.
-
-**Slide 8: Consensus, QBFT (45 s)**
-- One validator per member. Validators take turns to propose; a block is final once 3 of 4 commit it. There are no forks.
-- n = 4 = 3f + 1, so f = 1 faulty *or dishonest* validator is tolerated.
-- PoW and PoS need a token. Raft tolerates crashes only, and our threat model includes a dishonest member.
-
-**Slide 9: Framework study (45 s)**
-- Part 2 chose Fabric. In Phase 2 we compared Besu, Fabric, Hedera and Ethereum.
-- Besu + QBFT meets all the hard constraints: run by our members, BFT, no fees, immediate finality, Solidity.
-- Fabric: the ordering services in Chapter 5 tolerate crashes only, and it meant a new stack. Hedera and Ethereum mainnet are public and need a cryptocurrency.
-- Why Hardhat: the same bytecode, so it is fast to test, measure coverage and gas, and audit. Then we deployed the unchanged contracts on the 4-validator Besu network.
-- *Handover:* "Rooya will now walk through the scenario and the live demo."
-
----
-
-## 3. Rooya Jelassi (slides 10–11, about 2 min + 5 min demo)
-
-**Slide 10: Scenario (1 min)**
-- The order is 2,500 TND of food parcels, which is above 1,000 TND, so the controller must co-sign.
-- The order goes to a bank-approved supplier and names the representative. The supplier accepts, delivers and records the receipt hash.
-- **In red:** a payment request *before* the co-signature is rejected (`OrderNotPayable`), and nothing changes.
-- Co-signature, invoice, verification and request (the amount is read from the order), then treasurer and controller approvals, then bank settlement with its reference hash.
-- 10 transactions in total, or 9 at or below 1,000 TND.
-
-**Slide 11: Live demo (30 s intro + 5 min)**
-- "This is a real Hyperledger Besu network with 4 QBFT validators, one per member, in Docker on this laptop."
-- Follow [DEMO_SCRIPT.md](DEMO_SCRIPT.md) step by step.
-- Point at the rejected early request, the transaction hashes and the proposer of each block. Then stop one node and show that transactions still commit.
-- *Handover:* "Ghayth will now present the security audit and the evaluation."
-
----
-
-## 4. Ghayth Hajji (slides 12–14, about 3 min)
-
-**Slide 12: Security audit (1 min)**
-- Method: we froze v1, reviewed every function against a checklist, and reproduced each finding as an attack test before fixing it.
-- 14 findings: 2 High, 4 Medium, 3 Low, 5 Info.
-  - High: a suspended supplier could still be paid, and independent roles could be combined.
-- 7 were fixed. 2 were accepted: per-NGO scoping is future work, and short documents need salted hashes off-chain.
-- **Unauthorised operations rejected: 23/33 in v1 (69.7 %), 33/33 in v2.**
-- AI tools cross-check: *still to be completed* (ChatGPT, Gemini and Copilot columns of AUDIT.md). If it is not filled by Monday, say so plainly.
-
-**Slide 13: KPIs (1 min)**
-- Correctness: 127/127 tests pass; v1 failed 5 of the 76 specification tests. Coverage: 100 % lines, 97.5 % branches.
-- Cost: 955,337 gas for the 2,500 TND flow, identical on Hardhat and Besu. The security fixes added 2.79 %.
-- Process: 10 transactions above 1,000 TND, 9 at or below.
-- Besu QBFT:
-  - median confirmation 1.98 s over 20 transactions (block period 2 s);
-  - 1 of 4 down: 5/5 transactions committed;
-  - 2 of 4 down: halts safely;
-  - after the restart, the next block came after 67.7 s, mostly QBFT round-change timers.
-- "4 validators on one laptop; this is not a multi-site measurement."
-
-**Slide 14: Limits, future work, conclusion (1 min)**
-- Limits:
-  - one laptop, so no latency between sites;
-  - crash faults only, not a dishonest validator;
-  - small samples and no throughput test;
-  - no per-NGO scoping (AUD-08).
-- Future work: per-NGO scoping; the Campaign, Donation and Audit contracts; a governance multisig; a multi-site deployment with a Byzantine test.
-- Closing line: "No single organisation can produce, rewrite or block the record of how donated money is spent. Thank you; we are happy to take your questions."
+| Slide | Time | Talking points |
+|---|---|---|
+| 18 Audit method and result | 0:55 | Freeze v1, use a checklist, turn each finding into an attack test, fix in v2 (git tags). 14 findings: 2 High, 4 Medium, 4 Low, 4 Info; 7 fixed, 3 accepted, 4 with no issue. Chart: v1 rejected 17/17 wrong-role calls and 6/6 rule bypasses, but 0/10 audit attacks. Result: 23/33 (69.7 %) → 33/33. |
+| 19 Findings v1 vs v2 | 0:55 | AUD-01 (suspended supplier paid) and AUD-02 (roles combined): High, both fixed. AUD-03 to AUD-05: Medium, fixed. AUD-08 (no per-NGO scoping), AUD-09 (guessable hashes) and AUD-13 (order blocked if the representative never acts): accepted. Cost of the fixes: +2.79 % gas. |
+| 20 AI tools comparison | 0:45 | Same prompt, v1 contracts, new chat, our findings not given. Real issues found of 10: our audit 9, Copilot 6, ChatGPT 5, Gemini 5; together the tools 7. None found AUD-05, 08, 09. Gemini alone raised AUD-13, which we had missed: v2 does not handle it, so it is a known limitation. Takeaway: a cheap cross-check, not a substitute for tested review. |
+| 21 KPIs Hardhat | 0:55 | 127/127 tests; 71/76 → 76/76 on the specification tests; coverage 100 % lines, 97.5 % branches. Gas per flow: 955,337 (+2.79 %) and 857,552 (+3.12 %), identical on Besu. Hardhat timings are not network performance. |
+| 22 KPIs Besu | 1:00 | Median confirmation 1,981 ms (p95 2,069), about one 2 s block; proposers 24/25/25/24; burst of 20 in one block (not a throughput test). Fault tolerance: 1 down, 5/5 committed; 2 down, halted safely; restart, block #157 after 67.7 s (round-change timers; the restart itself took about 6.7 s). All on one laptop. |
+| 23 Limits and future work | 0:55 | The limits, read from the slide (one laptop, crash faults only, small samples, AUD-08, AUD-13, 3 of 5 contracts, one admin, oracle problem), then the future work that addresses each one. |
+| 24 Conclusion | 0:30 | Rules enforced in code; audited (69.7 % → 100 %); really federated (about 2 s, survives one member down). Main message, then "Thank you, questions?" |

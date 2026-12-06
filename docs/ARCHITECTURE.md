@@ -242,6 +242,8 @@ The audit of v1 ([AUDIT.md](AUDIT.md)) led to these additional rules. They chang
 
 **Accepted (not fixed in the prototype):** there is no per-NGO scoping, so a finance officer or treasurer of NGO B can act on NGO A's orders. Fixing this needs an organization model on-chain (`orgOf[account]`, `order.ngo`). It is listed as future work and in AUDIT.md.
 
+**Known limitation (AUD-13, accepted; contracts not changed):** an order can stay blocked if the designated beneficiary representative never confirms or disputes a submitted receipt. While the receipt is `Submitted`, `cancelOrder` reverts, `resolveDispute` accepts only `Disputed` receipts, and only `order.beneficiaryRep` (still holding `BENEFICIARY_REP_ROLE`) can act; no function reassigns the representative or ends the order by timeout. Only that order is blocked, not others. Checked on v2 with `scripts/check-aud13.ts` ([results/aud13-check.txt](results/aud13-check.txt)). Future work: a timeout after which the controller may resolve a `Submitted` receipt, or a governed reassignment of the representative. Found by Gemini in the AI cross-check ([LLMs_audit/](LLMs_audit/)).
+
 ### 3.5 State machines
 
 ```mermaid
@@ -484,7 +486,7 @@ amena-chain/
 | 4 | `scenario.test.ts` + `scripts/demo.ts` reproducing §5, including the reverted attempt | Claude + Rooya | Demo runs from a clean clone |
 | 5 | Measure KPIs: gas per function, gas per full flow, line and branch coverage, rules covered by tests, tx count per payment | Ghayth (Claude runs the tools) | Raw output in `docs/results/` |
 | 6 | README (setup, test, demo) + TEAM.md | Claude + Roua | A teammate follows the README successfully |
-| 7 | ~~Report (Word):~~ Phase 1 design (§1–2, §6.1), Phase 2 framework study + implementation (§3–5, §6.2–6.3, changes since Part 2), Phase 3 KPIs + results + limitations; export to PDF | Roua (Claude drafts) | Done 6 Dec: `docs/report/` (AI cross-check section still to fill) |
+| 7 | ~~Report (Word):~~ Phase 1 design (§1–2, §6.1), Phase 2 framework study + implementation (§3–5, §6.2–6.3, changes since Part 2), Phase 3 KPIs + results + limitations; export to PDF | Roua (Claude drafts) | Done 6 Dec: `docs/report/`; AI cross-check (Ghayth, `docs/LLMs_audit/`) added 6 Dec |
 | 7b | ~~Federated deployment: 4-validator Besu QBFT network in Docker, same contracts deployed, Besu KPIs and fault test~~ | Claude (Koussay re-runs) | Done 6 Dec: `docs/results/besu-kpis.md` |
 | 8 | Push to GitHub (`RouaSmida/amena-chain`), final consistency check across code, README and report | Roua | Tag `v1.0-submission` |
 

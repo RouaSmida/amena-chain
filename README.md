@@ -87,12 +87,13 @@ All versions are pinned in [package.json](package.json).
 amena-chain/
 ├── contracts/            AmenaRoleIds.sol, AmenaRoles.sol, AmenaProcurement.sol, AmenaPayments.sol
 ├── test/                 fixtures.ts + unit, scenario, security (33 attacks) and hardening tests
-├── scripts/              deploy.ts, demo.ts, measure.ts (Hardhat + Besu), besu-measure.ts, besu-probe.ts, lib/
+├── scripts/              deploy.ts, demo.ts, measure.ts (Hardhat + Besu), besu-measure.ts, besu-probe.ts, check-aud13.ts, lib/
 ├── besu/                 4-validator QBFT network: genesis config, docker-compose, start/stop/fault-test scripts
 ├── docs/
 │   ├── ARCHITECTURE.md   reference design (participants, assets, contracts, diagrams, justifications)
 │   ├── BESU.md           how to run the federated Besu network, troubleshooting
 │   ├── AUDIT.md          security audit of v1 and fixes in v2
+│   ├── LLMs_audit/       AI cross-check: ChatGPT, Gemini, Copilot answers, scores CSV, conclusion
 │   ├── report/           final report (Word + PDF) and its source and build script
 │   ├── presentation/     pitch slides (PowerPoint + PDF), speakers, demo script, Q&A
 │   ├── results/          raw outputs: tests, security, gas, coverage, demo (Hardhat + Besu), kpis.md, besu-kpis.md
@@ -195,18 +196,19 @@ From [docs/results/kpis.md](docs/results/kpis.md) and [docs/results/besu-kpis.md
 | 2 of 4 validators stopped | halts (0 blocks, tx pending) |
 | Recovery after restart | 67.7 s to the next block (QBFT round-change backoff); pending tx committed |
 
-**Security audit** ([docs/AUDIT.md](docs/AUDIT.md)): 14 findings (2 High, 4 Medium, 3 Low, 5 Info).
+**Security audit** ([docs/AUDIT.md](docs/AUDIT.md)): 14 findings (2 High, 4 Medium, 4 Low, 4 Info): 7 fixed in v2, 3 accepted (AUD-08, AUD-09, and AUD-13, an order that stays blocked if the representative never acts), 4 with no issue. Cross-checked with ChatGPT, Gemini and Copilot by Ghayth Hajji ([docs/LLMs_audit/](docs/LLMs_audit/)): together they found 7 of the 10 real issues, our audit 9 of 10.
 - **Fixed in v2:** 7 findings. They include a suspended supplier still being payable, and roles that could be combined (the bank approving itself as supplier, a supplier confirming its own delivery).
 - **Accepted and documented:** 2. One is the lack of per-NGO scoping; the other is guessable document hashes, handled off-chain with a salt.
 
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): reference design. Participants and roles, asset model, contract functions, events and access rules, state machines, interaction and sequence diagrams, design justifications, changes since Part 2.
-- [docs/AUDIT.md](docs/AUDIT.md): security audit, fixes, and the prompt for the cross-check with ChatGPT, Gemini and Copilot.
+- [docs/AUDIT.md](docs/AUDIT.md): security audit, fixes, the AI cross-check results, and its prompt.
+- [docs/LLMs_audit/](docs/LLMs_audit/): raw ChatGPT, Gemini and Copilot answers, comparison CSV with scores, and conclusion (Ghayth Hajji).
 - [docs/BESU.md](docs/BESU.md): the federated Besu QBFT network: what, why, how to run, troubleshooting.
 - [docs/results/kpis.md](docs/results/kpis.md) and [docs/results/besu-kpis.md](docs/results/besu-kpis.md): Phase 3 evaluation (Hardhat and Besu).
 - [docs/report/](docs/report/): final report (`AMENA_Report.docx`, `AMENA_Report.pdf`), built from `report.md` with `cd docs/report && npm install && npm run build`.
-- [docs/presentation/](docs/presentation/): Monday pitch. Slides (`AMENA_Presentation.pptx`, `.pdf`; 14 slides with speaker notes, built with `cd docs/presentation && npm install && npm run build`), [SPEAKERS.md](docs/presentation/SPEAKERS.md) (who presents what), [DEMO_SCRIPT.md](docs/presentation/DEMO_SCRIPT.md) (5-minute live demo on Besu, with backup plan) and [QA.md](docs/presentation/QA.md) (25 likely questions).
+- [docs/presentation/](docs/presentation/): Monday pitch. Slides (`AMENA_Presentation.pptx`, `.pdf`; 24 slides in a LaTeX Beamer style with speaker notes, for a 25-minute talk, built with `cd docs/presentation && npm install && npm run build`), [SPEAKERS.md](docs/presentation/SPEAKERS.md) (who presents what), [DEMO_SCRIPT.md](docs/presentation/DEMO_SCRIPT.md) (6-minute live demo on Besu, with backup plan) and [QA.md](docs/presentation/QA.md) (25 likely questions).
 - [TEAM.md](TEAM.md): team roles and Git workflow.
 
 ## Team
