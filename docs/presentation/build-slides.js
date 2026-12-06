@@ -284,7 +284,7 @@ add("Design", async (s) => {
     });
     text(s, runs, { x: x + 0.3, y: 3.4, w: cw - 0.5, h: 2.5, fontSize: 18, paraSpaceAfter: 12, objectName: `${name} points` });
   }
-  text(s, "Chapter 1: a shared, replicated, permissioned ledger among organisations that check each other.", { x: MX, y: 6.2, w: CW, h: 0.45, fontSize: 18, italic: true, color: MUTED, align: "center", objectName: "Federated note" });
+  text(s, "A shared, replicated, permissioned ledger among organisations that check each other.", { x: MX, y: 6.2, w: CW, h: 0.45, fontSize: 18, italic: true, color: MUTED, align: "center", objectName: "Federated note" });
   notes(s, ROUA, "40 s", [
     "Why a federated blockchain? We compared the three types from Chapter 2.",
     "A public chain fails: participants are anonymous, everyone sees all the data, and fees are paid in a cryptocurrency, whose use for payments is unclear in Tunisian law.",
