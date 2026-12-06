@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    actor FO as Finance officer
+    actor SU as Supplier
+    actor BR as Beneficiary rep
+    actor TR as Treasurer
+    actor CT as Controller
+    actor BK as Bank
+    participant P as AmenaProcurement
+    participant PAY as AmenaPayments
+    FO->>P: createOrder(..., 2_500_000, itemsHash)
+    SU->>P: acceptOrder(1)
+    SU->>P: submitDeliveryReceipt(1, receiptHash)
+    rect rgb(250, 241, 217)
+    Note over FO,PAY: Rejected attempt: delivery not yet co-signed
+    FO->>PAY: requestPayment(1)
+    PAY->>P: isPayable(1)?
+    P-->>PAY: false
+    PAY-->>FO: revert OrderNotPayable(1)
+    end
+    BR->>P: confirmDelivery(1) → Delivered
+    SU->>P: submitInvoice(1, invoiceHash)
+    FO->>P: verifyInvoice(1)
+    FO->>PAY: requestPayment(1) (amount read from the order)
+    TR->>PAY: approveAsTreasurer(1)
+    CT->>PAY: approveAsController(1) → Approved
+    Note over TR,BK: real TND transfer in the bank's own system (off-chain)
+    BK->>PAY: settlePayment(1, bankReferenceHash) → Settled
