@@ -41,6 +41,7 @@ pres.author = "Team AMENA";
 pres.title = "AMENA – Accountable Multi-party Endorsement Network for Aid";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
+const GOLD_TXT = "9A7000"; // darker gold for text on light backgrounds
 const NAVY = C.text1, ACC = C.accent1, TEAL = C.accent2, MUTED = C.accent3, PALE = C.accent4, RULE = C.accent5, SHADE = C.background2, WHITE = C.background1, WARM = C.accent6;
 
 // ------------------------------------------------------------------ layouts
@@ -224,8 +225,8 @@ add("Introduction", async (s) => {
 add("Introduction", async (s) => {
   s.addText("The solution: a shared ledger no single organisation controls", { placeholder: "title" });
   card(s, MX, 1.45, CW, 1.3, "Core rule panel", { warm: true, left: ACC });
-  text(s, "Core rule (implemented scenario)", { x: MX + 0.35, y: 1.55, w: CW - 0.5, h: 0.32, fontSize: 16, bold: true, color: ACC, objectName: "Core rule label" });
-  text(s, [{ text: "A supplier is paid ", options: {} }, { text: "only after", options: { bold: true, color: ACC } },
+  text(s, "Core rule (implemented scenario)", { x: MX + 0.35, y: 1.55, w: CW - 0.5, h: 0.32, fontSize: 16, bold: true, color: GOLD_TXT, objectName: "Core rule label" });
+  text(s, [{ text: "A supplier is paid ", options: {} }, { text: "only after", options: { bold: true, color: GOLD_TXT } },
     { text: " an independent representative confirms the delivery and the invoice is verified.", options: {} }],
   { x: MX + 0.35, y: 1.88, w: CW - 0.5, h: 0.8, fontSize: 22, italic: true, valign: "middle", objectName: "Rule" });
   const steps = ["Order issued", "Delivery co-signed", "Invoice verified", "Payment approved", "Bank settles"];
@@ -314,14 +315,14 @@ add("Design", async (s) => {
   [[0, "isPayable()", "getOrder()"], [1, "hasRole()", ""]].forEach(([i, l1, l2]) => {
     const x0 = BX[i] + BW, x1 = BX[i + 1];
     s.addShape(pres.shapes.LINE, { x: x0, y: AY, w: x1 - x0, h: 0, line: LN({ endArrowType: "triangle" }), objectName: `Read arrow ${i + 1}` });
-    text(s, l1, { x: x0, y: AY - 0.38, w: x1 - x0, h: 0.32, fontSize: 15, fontFace: MONO, bold: true, color: ACC, align: "center", valign: "bottom", objectName: `Read label ${i + 1}` });
-    if (l2) text(s, l2, { x: x0, y: AY + 0.06, w: x1 - x0, h: 0.32, fontSize: 15, fontFace: MONO, bold: true, color: ACC, align: "center", objectName: `Read label ${i + 1}b` });
+    text(s, l1, { x: x0, y: AY - 0.38, w: x1 - x0, h: 0.32, fontSize: 15, fontFace: MONO, bold: true, color: GOLD_TXT, align: "center", valign: "bottom", objectName: `Read label ${i + 1}` });
+    if (l2) text(s, l2, { x: x0, y: AY + 0.06, w: x1 - x0, h: 0.32, fontSize: 15, fontFace: MONO, bold: true, color: GOLD_TXT, align: "center", objectName: `Read label ${i + 1}b` });
   });
   const LY = BY + BH + 0.22, xa = BX[0] + BW / 2, xb = BX[2] + BW / 2;
   s.addShape(pres.shapes.LINE, { x: xa, y: BY + BH, w: 0, h: 0.22, line: LN(), objectName: "Roles link down" });
   s.addShape(pres.shapes.LINE, { x: xa, y: LY, w: xb - xa, h: 0, line: LN(), objectName: "Roles link across" });
   s.addShape(pres.shapes.LINE, { x: xb, y: BY + BH, w: 0, h: 0.22, flipV: true, line: LN({ endArrowType: "triangle" }), objectName: "Roles link up" });
-  text(s, [{ text: "hasRole()", options: { fontFace: MONO, bold: true, color: ACC } }, { text: "  every restricted function checks the caller's role (and that the supplier is not suspended)", options: { italic: true, color: MUTED } }],
+  text(s, [{ text: "hasRole()", options: { fontFace: MONO, bold: true, color: GOLD_TXT } }, { text: "  every restricted function checks the caller's role (and that the supplier is not suspended)", options: { italic: true, color: MUTED } }],
     { x: xa, y: LY + 0.05, w: xb - xa, h: 0.32, fontSize: 15, align: "center", objectName: "Roles link label" });
   const facts = [
     ["One-way", "Payments → Procurement → Roles; never the reverse"],
@@ -374,7 +375,7 @@ add("Design", async (s) => {
 add("Design", async (s) => {
   s.addText("Assets: on-chain attributes and states", { placeholder: "title" });
   const D = (t) => ({ text: t, options: { italic: true, color: HEX.accent3 } });
-  const I = (t) => ({ text: t, options: { bold: true, color: HEX.accent1 } });
+  const I = (t) => ({ text: t, options: { bold: true, color: GOLD_TXT } });
   table(s, ["Asset", "Main on-chain attributes", "States"], [
     [I("Purchase order"), "orderId, campaignId, allocationId, issuedBy, supplier, beneficiaryRep, totalAmount, itemsHash, receiptHash + status, invoiceHash + status", "Issued, Accepted, Delivered, Cancelled; evidence: None, Submitted, Verified, Disputed, Rejected"],
     [I("Payment"), "paymentId, orderId, supplier, amount (copied from the order), requestedBy, treasurer / controller approval, needsController, bankReferenceHash", "Requested, Approved, Settled, Rejected"],
@@ -384,7 +385,7 @@ add("Design", async (s) => {
     [D("Allocation, milestone, audit attestation"), D("ceiling and spent amount; confirmations; auditor opinion + reportHash"), D("design only")],
   ], { x: MX, y: 1.45, w: CW, colW: [2.45, 5.95, 3.633], fontSize: 15, margin: [5, 7, 5, 7] });
   card(s, MX, 6.08, CW, 0.8, "Assets note panel", { left: ACC });
-  text(s, [{ text: "Implemented ", options: { bold: true, color: ACC } }, { text: "(highlighted) and ", options: {} }, { text: "design only", options: { italic: true, color: MUTED } },
+  text(s, [{ text: "Implemented ", options: { bold: true, color: GOLD_TXT } }, { text: "(highlighted) and ", options: {} }, { text: "design only", options: { italic: true, color: MUTED } },
     { text: ". Amounts in millimes (1 TND = 1,000), so no decimals. Documents stay off-chain; only their SHA-256 hash is stored.", options: {} }],
   { x: MX + 0.3, y: 6.12, w: CW - 0.5, h: 0.72, fontSize: 16, valign: "middle", objectName: "Assets note" });
   notes(s, KOUSSAY, "45 s", [
@@ -500,7 +501,7 @@ add("Design", async (s) => {
   ], { x: MX, y: 3.28, w: CW, colW: [3.75, 2.65, 5.633], fontSize: 15, margin: [3, 7, 3, 7] });
   card(s, MX, 5.92, CW, 1.05, "Threshold panel", { warm: true, left: ACC });
   text(s, "Controller threshold", { x: MX + 0.3, y: 5.97, w: 6, h: 0.36, fontSize: 18, bold: true, objectName: "Threshold title" });
-  text(s, [{ text: "CONTROLLER_THRESHOLD = 1_000_000", options: { fontFace: MONO, bold: true, color: ACC, highlight: CODEBG } },
+  text(s, [{ text: "CONTROLLER_THRESHOLD = 1_000_000", options: { fontFace: MONO, bold: true, color: GOLD_TXT, highlight: CODEBG } },
     { text: " millimes (1,000 TND). The controller is required when amount > threshold (strictly above).", options: {} }],
   { x: MX + 0.3, y: 6.32, w: CW - 0.5, h: 0.62, fontSize: 18, valign: "middle", objectName: "Threshold text" });
   notes(s, KOUSSAY, "55 s", [
@@ -523,7 +524,7 @@ add("Design", async (s) => {
     text(s, st[0], { x: MX + 0.3, y, w: 3.45, h: 0.75, fontSize: 44, bold: true, color: ACC, valign: "middle", objectName: `Consensus stat ${i + 1}` });
     text(s, st[1], { x: MX + 0.3, y: y + 0.72, w: 3.45, h: 0.66, fontSize: 16, color: MUTED, objectName: `Consensus label ${i + 1}` });
   });
-  const Q = (t) => ({ text: t, options: { bold: true, color: HEX.accent1, fill: { color: HEX.accent6 } } });
+  const Q = (t) => ({ text: t, options: { bold: true, color: GOLD_TXT, fill: { color: HEX.accent6 } } });
   table(s, ["Protocol", "Why not / why"], [
     ["Proof of Work", "energy, anonymous miners, needs a reward token"],
     ["Proof of Stake", "needs a staked cryptocurrency, which AMENA excludes"],
@@ -545,7 +546,7 @@ add("Design", async (s) => {
 add("Development", async (s) => {
   s.addText("Framework study: why Hyperledger Besu (and Hardhat)", { placeholder: "title" });
   const N = (t) => ({ text: t, options: { align: "center" } });
-  const B = (t) => ({ text: t, options: { align: "center", bold: true, color: HEX.accent1, fill: { color: HEX.accent6 } } });
+  const B = (t) => ({ text: t, options: { align: "center", bold: true, color: GOLD_TXT, fill: { color: HEX.accent6 } } });
   table(s, ["", { text: "Besu + QBFT", options: { align: "center" } }, { text: "Fabric", options: { align: "center" } }, { text: "Hedera", options: { align: "center" } }, { text: "Ethereum", options: { align: "center" } }], [
     ["Run by our members", B("Yes"), N("Yes"), N("No (council)"), N("No (public)")],
     ["Dishonest member", B("BFT"), N("crash only (Ch. 5)"), N("aBFT, third parties"), N("public PoS")],
@@ -642,7 +643,7 @@ add("Development", async (s) => {
     text(s, up ? "running" : "stopped", { x, y: 2.82, w: 2.9, h: 0.35, fontSize: 17, italic: up, bold: true, color: up ? TEAL : ACC, align: "center", objectName: `Validator ${i + 1} state` });
     if (sub) text(s, [code(sub)], { x: x - 0.05, y: 3.2, w: 3.0, h: 0.32, fontSize: 14, color: MUTED, align: "center", objectName: `Validator ${i + 1} note` });
   }
-  text(s, [{ text: "3 running ≥ quorum of 3", options: { color: ACC } }, { text: ": blocks continue", options: {} }], { x: MX, y: 3.8, w: CW, h: 0.5, fontSize: 26, bold: true, align: "center", objectName: "Quorum line" });
+  text(s, [{ text: "3 running ≥ quorum of 3", options: { color: GOLD_TXT } }, { text: ": blocks continue", options: {} }], { x: MX, y: 3.8, w: CW, h: 0.5, fontSize: 26, bold: true, align: "center", objectName: "Quorum line" });
   heading(s, "Commands", MX, 4.55, 6.3, { objectName: "Fault commands title" });
   terminal(s, ["docker stop amena-ngo-b", "MODE=send N=3 TIMEOUT=30 npx hardhat run \\", "    scripts/besu-probe.ts --network besu", "docker start amena-ngo-b"], MX, 5.0, 6.3, 1.85, "Fault commands");
   const x = 7.35, w = W - MX - x;
@@ -693,7 +694,7 @@ add("Evaluation", async (s) => {
     valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: true, legendPos: "b", legendFontSize: 15, legendColor: HEX.accent3, objectName: "Attack chart",
   });
   card(s, 5.4, 5.92, W - MX - 5.4, 0.9, "Attack totals band", { left: ACC });
-  text(s, [{ text: "23 / 33 (69.7 %)", options: { bold: true, color: MUTED } }, { text: "  →  ", options: {} }, { text: "33 / 33 (100 %)", options: { bold: true, color: ACC } }],
+  text(s, [{ text: "23 / 33 (69.7 %)", options: { bold: true, color: MUTED } }, { text: "  →  ", options: {} }, { text: "33 / 33 (100 %)", options: { bold: true, color: GOLD_TXT } }],
     { x: 5.5, y: 5.97, w: W - MX - 5.6, h: 0.8, fontSize: 30, align: "center", valign: "middle", objectName: "Attack totals" });
   notes(s, GHAYTH, "55 s", [
     "We audited our own contracts in a structured way. We froze version 1, reviewed every function against a checklist, wrote each finding as an attack test, and only then fixed it in version 2. Both versions are tagged in git.",
@@ -708,7 +709,7 @@ add("Evaluation", async (s) => {
   s.addText("Audit findings: what v1 allowed, what v2 does", { placeholder: "title" });
   const SV = (t) => ({ text: t, options: { bold: true, color: t === "High" ? HEX.accent1 : t === "Medium" ? HEX.dk1 : HEX.accent3, align: "center" } });
   const F = (t) => code(t);
-  const A = (t) => ({ text: [{ text: t.slice(0, 8), options: { bold: true, color: HEX.accent1 } }, { text: t.slice(8), options: { bold: true } }], options: {} });
+  const A = (t) => ({ text: [{ text: t.slice(0, 8), options: { bold: true, color: GOLD_TXT } }, { text: t.slice(8), options: { bold: true } }], options: {} });
   const FX = (t) => (t.startsWith("Fixed") ? { text: [{ text: "Fixed", options: { bold: true, color: HEX.accent2 } }, { text: t.slice(5), options: {} }], options: {} } : t);
   table(s, ["ID", "Finding in v1", { text: "Sev.", options: { align: "center" } }, "v2"], [
     [F("AUD-01"), "A supplier suspended by the bank could still be paid", SV("High"), FX("Fixed: role re-checked at each step (SupplierSuspended)")],
@@ -739,7 +740,7 @@ add("Evaluation", async (s) => {
   s.addText("AI tools cross-check on the v1 contracts", { placeholder: "title" });
   const Y = { text: "Yes", options: { align: "center", bold: true, color: HEX.accent2 } };
   const N = { text: "No", options: { align: "center", color: HEX.accent4 } };
-  const PT = { text: "Partly", options: { align: "center", italic: true, bold: true, color: HEX.accent1 } };
+  const PT = { text: "Partly", options: { align: "center", italic: true, bold: true, color: GOLD_TXT } };
   const SC = (t, best) => ({ text: t, options: { align: "center", bold: true, fontSize: 17, color: best ? HEX.accent1 : HEX.dk1 } });
   const C2 = (t) => ({ text: t, options: { align: "center" } });
   const L = (id, t) => ({ text: [code(id), { text: " " + t, options: {} }], options: {} });
@@ -790,7 +791,7 @@ add("Evaluation", async (s) => {
     const y = 1.5 + i * 1.3;
     card(s, MX, y - 0.1, 4.85, 1.2, `KPI H${i + 1} card`, { left: [ACC, TEAL, NAVY][i] });
     await badge(s, k[i][0], MX + 0.22, y + 0.22, 0.52, `KPI H${i + 1}`, [HEX.accent1, HEX.accent2, HEX.dk1][i]);
-    text(s, k[i][1], { x: MX + 0.9, y, w: 3.9, h: 0.65, fontSize: 28, bold: true, color: ACC, valign: "middle", objectName: `KPI H${i + 1} value` });
+    text(s, k[i][1], { x: MX + 0.9, y, w: 3.9, h: 0.65, fontSize: 28, bold: true, color: GOLD_TXT, valign: "middle", objectName: `KPI H${i + 1} value` });
     text(s, k[i][2], { x: MX + 0.9, y: y + 0.65, w: 3.9, h: 0.4, fontSize: 14, color: MUTED, objectName: `KPI H${i + 1} label` });
   }
   s.addChart(pres.charts.BAR, [
@@ -918,7 +919,7 @@ add("Conclusion", async (s) => {
   text(s, "Main message", { x: MX + 0.4, y: 4.78, w: 6, h: 0.35, fontSize: 16, bold: true, color: ACC, objectName: "Main message title" });
   text(s, "No single organisation can produce, rewrite or block the record of how donated money is spent.", { x: MX + 0.4, y: 5.12, w: CW - 0.6, h: 0.85, fontSize: 24, bold: true, italic: true, color: WHITE, valign: "middle", objectName: "Conclusion message" });
   text(s, "AMENA – Accountable Multi-party Endorsement Network for Aid  ·  Every dinar, traced.", { x: MX, y: 6.2, w: 8.6, h: 0.35, fontSize: 16, italic: true, color: MUTED, objectName: "Conclusion name" });
-  text(s, "Thank you. Questions?", { x: 8.9, y: 6.1, w: W - MX - 8.9, h: 0.55, fontSize: 26, bold: true, color: ACC, align: "right", valign: "middle", objectName: "Thanks" });
+  text(s, "Thank you. Questions?", { x: 8.9, y: 6.1, w: W - MX - 8.9, h: 0.55, fontSize: 26, bold: true, color: GOLD_TXT, align: "right", valign: "middle", objectName: "Thanks" });
   notes(s, GHAYTH, "30 s", [
     "To conclude. AMENA, the Accountable Multi-party Endorsement Network for Aid, enforces the rule 'pay a supplier only after verified delivery' in code, with the 1,000 TND controller rule and bank-only settlement, without cryptocurrency and without personal data on-chain.",
     "We audited it: unauthorised operations rejected went from 69.7 to 100 percent, for under 3 percent more gas.",
