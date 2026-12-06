@@ -51,7 +51,7 @@ Questions come after the talk ([QA.md](QA.md)).
 
 | Slide | Time | Talking points |
 |---|---|---|
-| 15 Scenario | 1:00 | 2,500 TND food order, so the controller is needed. Walk through the sequence diagram. The red part: an early request is rejected with `OrderNotPayable`, and nothing changes. The co-signature, the invoice, the request (amount from the order), then the treasurer, the controller and bank settlement. 10 transactions (9 at or below 1,000 TND). |
+| 15 Scenario | 1:00 | 2,500 TND food order, so the controller is needed. Read the three phases left to right: order and delivery (steps 1–3), evidence checked (4–6), payment (7–10). The orange box: a payment requested before step 4 is rejected with `OrderNotPayable`, and nothing changes. In phase 3 the amount comes from the order, the controller must differ from the treasurer, and only the bank settles. 10 transactions (9 at or below 1,000 TND). |
 | 16 Live demo 1/2 | 3:30 | Start the network, deploy, run the scenario. Point at step [4] REJECTED, the tx hashes, the blocks, the rotating proposer and the final Settled state. See [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for the exact commands and words. |
 | 17 Live demo 2/2 | 2:30 | Stop NGO B: 3 of 4 is still a quorum, so 3/3 transactions commit. One transaction may take about 5–6 s (round change). Restart NGO B. Do not stop a second node. *Handover:* "Ghayth will now present the security audit and the evaluation." |
 

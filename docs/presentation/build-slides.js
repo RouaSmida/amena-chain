@@ -578,28 +578,70 @@ add("Development", async (s) => {
 
 // 15. Scenario
 add("Development", async (s) => {
-  s.addText("Scenario: pay a supplier only after verified delivery", { placeholder: "title" });
-  fitImage(s, path.join(DIAG, "sequence.png"), MX - 0.2, 1.4, 8.15, 5.45, "Sequence diagram",
-    "Sequence: order, acceptance, receipt, rejected early payment request, co-signature, invoice, request, treasurer and controller approvals, bank settlement");
-  const x = 8.75, w = W - MX - x - 0.15;
-  card(s, 8.55, 1.35, W - MX - 8.55, 5.5, "Rules card", { top: ACC });
-  heading(s, "2,500 TND food order", x, 1.45, w, { fontSize: 22, objectName: "Rules card title" });
-  rect(s, x, 1.95, w, 0.03, ACC, "Rules card rule");
-  bullets(s, [
-    { b: "Early request rejected:", t: "OrderNotPayable" },
-    "Only the named representative co-signs",
-    "Amount copied from the order",
-    "Requester cannot approve",
-    "> 1,000 TND: controller ≠ treasurer",
-    "One payment per order; only the bank settles",
-  ], { x, y: 2.15, w, h: 3.75, fontSize: 18, paraSpaceAfter: 8 });
-  text(s, "10 transactions above 1,000 TND, 9 at or below", { x, y: 6.05, w, h: 0.7, fontSize: 17, bold: true, color: TEAL, objectName: "Tx count" });
+  s.addText("Scenario: a 2,500 TND food order, step by step", { placeholder: "title" });
+  text(s, [
+    { text: "Above 1,000 TND, so the controller must also approve. ", options: {} },
+    { text: "Each step is one signed transaction.", options: { color: MUTED } },
+  ], { x: MX, y: 1.35, w: CW, h: 0.45, fontSize: 19, valign: "middle", objectName: "Scenario subtitle" });
+  const phases = [
+    { t: "1  Order and delivery", ic: fa.FaTruck, col: HEX.accent1, steps: [
+      ["Finance officer", "issues the order"],
+      ["Supplier", "accepts it"],
+      ["Supplier", "records the delivery receipt"],
+    ] },
+    { t: "2  Evidence checked", ic: fa.FaClipboardCheck, col: HEX.accent2, steps: [
+      ["Representative", "co-signs: order Delivered"],
+      ["Supplier", "submits the invoice"],
+      ["Finance officer", "verifies the invoice"],
+    ] },
+    { t: "3  Payment", ic: fa.FaBuildingColumns, col: HEX.dk1, steps: [
+      ["Finance officer", "requests the order amount"],
+      ["Treasurer", "approves"],
+      ["Controller", "co-signs (≠ treasurer)"],
+      ["Bank", "settles, records bank reference"],
+    ] },
+  ];
+  const gap = 0.4, cw = (CW - 2 * gap) / 3, top = 1.95, ch = 3.85;
+  let n = 0;
+  for (let i = 0; i < 3; i++) {
+    const p = phases[i], x = MX + i * (cw + gap);
+    card(s, x, top, cw, ch, `Phase ${i + 1} card`, { top: p.col });
+    await badge(s, p.ic, x + 0.2, top + 0.25, 0.55, `Phase ${i + 1}`, p.col);
+    heading(s, p.t, x + 0.9, top + 0.3, cw - 1.0, { fontSize: 20, objectName: `Phase ${i + 1} title` });
+    const rowH = 0.7;
+    p.steps.forEach(([who, what], k) => {
+      n++;
+      const y = top + 1.05 + k * rowH;
+      s.addShape(pres.shapes.OVAL, { x: x + 0.25, y: y + 0.05, w: 0.4, h: 0.4, fill: { color: NAVY }, line: { type: "none" }, objectName: `Step ${n} circle` });
+      text(s, String(n), { x: x + 0.25, y: y + 0.05, w: 0.4, h: 0.4, fontSize: 14, bold: true, color: WHITE, align: "center", valign: "middle", objectName: `Step ${n} number` });
+      text(s, [
+        { text: who, options: { bold: true, breakLine: true } },
+        { text: what, options: {} },
+      ], { x: x + 0.8, y, w: cw - 0.95, h: rowH, fontSize: 16, objectName: `Step ${n} text` });
+    });
+    if (i < 2) await glyph(s, fa.FaChevronRight, x + cw + 0.08, top + ch / 2 - 0.12, 0.24, `Arrow ${i + 1}`, HEX.accent3);
+  }
+  const by = 6.0, bh = 0.85;
+  const bw = 2 * cw + gap, tx = MX + 2 * (cw + gap);
+  card(s, MX, by, bw, bh, "Rejected attempt card", { warm: true, left: "C25E00" });
+  await badge(s, fa.FaBan, MX + 0.25, by + 0.15, 0.55, "Rejected attempt", "C25E00");
+  text(s, [
+    { text: "Payment requested before step 4? ", options: { bold: true } },
+    { text: "Rejected: ", options: {} },
+    code("OrderNotPayable", { fontSize: 16 }),
+    { text: ". Nothing changes.", options: {} },
+  ], { x: MX + 1.0, y: by, w: bw - 1.15, h: bh, fontSize: 18, valign: "middle", objectName: "Rejected attempt text" });
+  card(s, tx, by, cw, bh, "Transactions card", { left: TEAL });
+  text(s, [
+    { text: "10 transactions", options: { bold: true, color: ACC_TXT, breakLine: true } },
+    { text: "9 at or below 1,000 TND", options: { color: MUTED, fontSize: 16 } },
+  ], { x: tx + 0.3, y: by, w: cw - 0.4, h: bh, fontSize: 18, valign: "middle", objectName: "Tx count" });
   notes(s, ROOYA, "1 min", [
-    "Our scenario: a food-parcel order of 2,500 TND, which is above 1,000 TND, so the controller must co-sign.",
-    "The finance officer issues the order to a bank-approved supplier and names the beneficiary representative. The supplier accepts, delivers and records the hash of the delivery receipt.",
-    "Here, in red, the finance officer tries to request payment too early. The payment contract asks procurement: is this order payable? No. The call reverts with OrderNotPayable, and nothing changes.",
-    "Then the named representative co-signs, and the order becomes Delivered. The supplier submits the invoice, the finance officer verifies it and requests payment; the amount is read from the order.",
-    "The treasurer approves, the controller co-signs, and after the real transfer the bank settles with its bank reference hash.",
+    "Our scenario: a food-parcel order of 2,500 TND, which is above 1,000 TND, so the controller must co-sign. Read the slide left to right, in three phases.",
+    "Phase 1, order and delivery: the finance officer issues the order to a bank-approved supplier and names the beneficiary representative. The supplier accepts, delivers and records the hash of the delivery receipt.",
+    "At this point, if the finance officer requests payment too early, the payment contract asks procurement whether the order is payable. It is not, so the call reverts with OrderNotPayable, and nothing changes. That is the box at the bottom.",
+    "Phase 2, evidence checked: the named representative co-signs, and the order becomes Delivered. The supplier submits the invoice and the finance officer verifies it.",
+    "Phase 3, payment: the finance officer requests payment; the amount is read from the order. The treasurer approves, the controller co-signs and must be a different person, and after the real transfer the bank settles with its bank reference hash.",
     "That is 10 signed transactions; at or below 1,000 TND it would be 9. Now let me show it live.",
   ]);
 });
