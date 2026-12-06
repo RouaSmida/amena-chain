@@ -758,12 +758,11 @@ add("Evaluation", async (s) => {
     [L("AUD-13", "order stuck (rep silent)"), N, N, PT, N],
     [{ text: "Found (of 10)", options: { bold: true } }, SC("9", true), SC("5"), SC("5"), SC("6")],
   ], { x: MX, y: 1.4, w: 7.55, colW: [3.6, 0.95, 1.05, 1.0, 0.95], fontSize: 14, margin: [5, 6, 5, 6] });
-  text(s, "Source: Ghayth Hajji's analysis, docs/LLMs_audit/ (“Partly” counts as found)", { x: MX, y: 6.3, w: 7.55, h: 0.45, fontSize: 15, italic: true, color: MUTED, objectName: "AI source" });
   const x = 8.6, w = W - MX - x;
   await badge(s, fa.FaRobot, x - 0.05, 1.42, 0.55, "AI tools", HEX.accent2);
   text(s, "Same prompt, new chat, our findings not given", { x: x + 0.6, y: 1.4, w: w - 0.6, h: 0.6, fontSize: 15, italic: true, color: MUTED, valign: "middle", objectName: "AI protocol" });
   card(s, x - 0.2, 2.12, w + 0.2, 4.73, "AI conclusion card", { warm: true, top: ACC });
-  heading(s, "Conclusion (Ghayth Hajji)", x, 2.28, w - 0.15, { objectName: "AI conclusion title" });
+  heading(s, "Conclusion", x, 2.28, w - 0.15, { objectName: "AI conclusion title" });
   rect(s, x, 2.76, w - 0.15, 0.03, ACC, "AI conclusion rule");
   bullets(s, [
     { b: "Together: 7 / 10.", t: "None found AUD-05, 08, 09" },
