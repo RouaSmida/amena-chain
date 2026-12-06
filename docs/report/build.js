@@ -54,8 +54,8 @@ function renderDiagrams(force) {
 // ------------------------------------------------------------------ helpers
 const FONT = "Calibri";
 const MONO = "Consolas";
-const ACCENT = "22262E";             // dark navy-charcoal, as in the slides
-const GOLD = "DAA520", GOLD_TXT = "B8860B", GOLD_TINT = "FAF1D9";
+const ACCENT = "4A1942";             // plum, as in the slides
+const GOLD = "C8577A", GOLD_TXT = "A8426A", GOLD_TINT = "F9E8EE"; // rose accent (names kept from the gold theme)
 const PAGE_W = 11906, MARGIN = 1300; // A4, ~2.3 cm margins
 const TEXT_W = PAGE_W - 2 * MARGIN;  // dxa
 const PX_PER_DXA = 96 / 1440;
@@ -113,7 +113,7 @@ function table(tok, cap) {
   const sum = len.reduce((a, b) => a + b, 0);
   const widths = len.map((l) => Math.round((l / sum) * TEXT_W));
   widths[ncol - 1] += TEXT_W - widths.reduce((a, b) => a + b, 0);
-  const border = { style: d.BorderStyle.SINGLE, size: 4, color: "C9CBD0" };
+  const border = { style: d.BorderStyle.SINGLE, size: 4, color: "D9CCD5" };
   const borders = { top: border, bottom: border, left: border, right: border };
   const headBorders = { ...borders, top: { style: d.BorderStyle.SINGLE, size: 4, color: ACCENT }, bottom: { style: d.BorderStyle.SINGLE, size: 18, color: GOLD } };
   const cell = (tokens, i, header) => new d.TableCell({
