@@ -11,7 +11,7 @@ sequenceDiagram
     FO->>P: createOrder(..., 2_500_000, itemsHash)
     SU->>P: acceptOrder(1)
     SU->>P: submitDeliveryReceipt(1, receiptHash)
-    rect rgb(255, 241, 184)
+    rect rgb(251, 239, 207)
     Note over FO,PAY: Rejected attempt: delivery not yet co-signed
     FO->>PAY: requestPayment(1)
     PAY->>P: isPayable(1)?

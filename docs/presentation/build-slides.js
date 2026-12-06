@@ -26,7 +26,7 @@ const THEME = {
   bodyFontFace: "Calibri",
   colors: {
     dk1: "0B1A2E", lt1: "FFFFFF", dk2: "0B1A2E", lt2: "EEF3F8",
-    accent1: "FFC400", accent2: "0A6FD6", accent3: "44546A", accent4: "8A96A3", accent5: "D5DEE8", accent6: "FFF1B8",
+    accent1: "E8B20E", accent2: "0A6FD6", accent3: "44546A", accent4: "8A96A3", accent5: "D5DEE8", accent6: "FBEFCF",
     hlink: "0A6FD6", folHlink: "44546A",
   },
 };
@@ -41,7 +41,7 @@ pres.author = "Team AMENA";
 pres.title = "AMENA – Accountable Multi-party Endorsement Network for Aid";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
-const ACC_TXT = "0A6FD6", ACC_LIGHT = "FFC400", SKY = "249DE0", ORANGE = "FF8A1F"; // highlighted words on light backgrounds are blue; yellow text only on navy
+const ACC_TXT = "0A6FD6", ACC_LIGHT = "E8B20E", SKY = "249DE0", ORANGE = "FF8A1F"; // highlighted words on light backgrounds are blue; yellow text only on navy
 const NAVY = C.text1, ACC = C.accent1, TEAL = C.accent2, MUTED = C.accent3, PALE = C.accent4, RULE = C.accent5, SHADE = C.background2, WHITE = C.background1, WARM = C.accent6;
 
 // ------------------------------------------------------------------ layouts

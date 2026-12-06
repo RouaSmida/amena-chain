@@ -55,7 +55,7 @@ function renderDiagrams(force) {
 const FONT = "Calibri";
 const MONO = "Consolas";
 const ACCENT = "0B1A2E", BLUE = "0A6FD6"; // navy and blue, as in the slides
-const GOLD = "FFC400", GOLD_TXT = "B38600", GOLD_TINT = "FFF1B8";
+const GOLD = "E8B20E", GOLD_TXT = "B38600", GOLD_TINT = "FBEFCF";
 const PAGE_W = 11906, MARGIN = 1300; // A4, ~2.3 cm margins
 const TEXT_W = PAGE_W - 2 * MARGIN;  // dxa
 const PX_PER_DXA = 96 / 1440;
