@@ -51,8 +51,8 @@ pres.defineSlideMaster({
   objects: [
     { rect: { x: 0, y: 0, w: 0.28, h: 7.5, fill: { color: HEX.accent1 } } },
     { rect: { x: 0, y: 7.2, w: 13.333, h: 0.3, fill: { color: "33373F" } } },
-    { placeholder: { options: { name: "title", type: "title", x: 0.9, y: 1.1, w: 8.2, h: 1.15, fontSize: 72, bold: true, color: WHITE, align: "left", valign: "bottom", margin: 0 }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 0.9, y: 2.35, w: 8.3, h: 0.6, fontSize: 26, color: WHITE, align: "left", valign: "top", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.9, y: 1.1, w: 11.5, h: 1.15, fontSize: 72, bold: true, color: WHITE, align: "left", valign: "bottom", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.9, y: 2.35, w: 11.5, h: 0.6, fontSize: 26, color: WHITE, align: "left", valign: "top", margin: 0 }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
@@ -151,27 +151,11 @@ const add = (sec, fn, master = "AMENA_FRAME") => PLAN.push({ sec, fn, master });
 add("Introduction", async (s) => {
   s.addText("AMENA", { placeholder: "title" });
   s.addText("Accountable Multi-party Endorsement Network for Aid", { placeholder: "body" });
-  // right panel: the 4 validators of the federation, each linked to the others
-  rect(s, 9.3, 0, W - 9.3, 7.2, "2C3038", "Federation panel");
-  const cx = 11.32, cy = 3.45, d = 1.0, k = 1.2;
-  const nodes = [[cx - k, cy - k, fa.FaHandHoldingHeart, "NGO A"], [cx + k, cy - k, fa.FaHandHoldingHeart, "NGO B"], [cx - k, cy + k, fa.FaBuildingColumns, "Partner bank"], [cx + k, cy + k, fa.FaScaleBalanced, "Regulator"]];
-  for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) {
-    const [x1, y1] = nodes[a], [x2, y2] = nodes[b];
-    s.addShape(pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1), flipV: (x2 - x1) * (y2 - y1) < 0,
-      line: { color: HEX.accent1, width: 2, transparency: 35 }, objectName: `Federation link ${a + 1}-${b + 1}` });
-  }
-  for (let i = 0; i < 4; i++) {
-    const [x, y, ic, label] = nodes[i];
-    await badge(s, ic, x - d / 2, y - d / 2, d, `Validator ${label}`, HEX.accent1);
-    text(s, label, { x: x - 1.0, y: i < 2 ? y - d / 2 - 0.45 : y + d / 2 + 0.08, w: 2.0, h: 0.35, fontSize: 16, bold: true, color: "E4E6EA", align: "center", objectName: `Validator ${label} label` });
-  }
-  text(s, "4 QBFT validators", { x: 9.3, y: 5.95, w: W - 9.3, h: 0.4, fontSize: 18, italic: true, color: "C3C7CE", align: "center", objectName: "Federation caption" });
-  text(s, "Every dinar, traced.", { x: 0.9, y: 3.05, w: 8.2, h: 0.55, fontSize: 30, bold: true, italic: true, color: ACC, objectName: "Tagline" });
+  text(s, "Every dinar, traced.", { x: 0.9, y: 3.05, w: 11.5, h: 0.55, fontSize: 30, bold: true, italic: true, color: ACC, objectName: "Tagline" });
   rect(s, 0.9, 3.8, 3.2, 0.06, ACC, "Title rule");
-  text(s, "A federated blockchain for traceable charity donations in Tunisia", { x: 0.9, y: 4.05, w: 8.2, h: 0.45, fontSize: 22, color: "D9DCE1", objectName: "Subtitle" });
-  text(s, "Roua Smida  ·  Ghayth Hajji  ·  Koussay Ghanmi  ·  Rooya Jelassi", { x: 0.9, y: 4.85, w: 8.2, h: 0.45, fontSize: 22, bold: true, color: WHITE, objectName: "Authors" });
-  text(s, "Blockchain course  ·  Tunis Business School  ·  December 2026", { x: 0.9, y: 5.38, w: 8.2, h: 0.4, fontSize: 18, color: "D9DCE1", objectName: "Institute and date" });
-  text(s, "The name also comes from the Tunisian word \u201camena\u201d (trust, safekeeping).", { x: 0.9, y: 6.1, w: 8.2, h: 0.4, fontSize: 18, italic: true, color: "B4B9C2", objectName: "Name origin" });
+  text(s, "A federated blockchain for traceable charity donations in Tunisia", { x: 0.9, y: 4.05, w: 11.5, h: 0.45, fontSize: 22, color: "D9DCE1", objectName: "Subtitle" });
+  text(s, "Roua Smida  ·  Ghayth Hajji  ·  Koussay Ghanmi  ·  Rooya Jelassi", { x: 0.9, y: 4.85, w: 11.5, h: 0.45, fontSize: 22, bold: true, color: WHITE, objectName: "Authors" });
+  text(s, "Blockchain course  ·  Tunis Business School  ·  December 2026", { x: 0.9, y: 5.38, w: 11.5, h: 0.4, fontSize: 18, color: "D9DCE1", objectName: "Institute and date" });
   notes(s, ROUA, "20 s", [
     "Good morning. We are team AMENA: Roua Smida, Ghayth Hajji, Koussay Ghanmi and Rooya Jelassi.",
     "AMENA stands for Accountable Multi-party Endorsement Network for Aid, and our tagline is 'Every dinar, traced'. The name also comes from the Tunisian word 'amena': trust, safekeeping.",
