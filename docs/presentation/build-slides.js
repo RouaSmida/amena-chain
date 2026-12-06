@@ -21,19 +21,19 @@ const OUT_PDF = path.join(DIR, "AMENA_Presentation.pdf");
 const DIAG = path.join(DIR, "diagrams");
 
 const THEME = {
-  name: "AMENA Plum Rose",
+  name: "AMENA Navy Gold",
   headFontFace: "Calibri",
   bodyFontFace: "Calibri",
   colors: {
-    dk1: "4A1942", lt1: "FFFFFF", dk2: "2E1A2B", lt2: "F7F0F3",
-    accent1: "C8577A", accent2: "8E6C8A", accent3: "4E4250", accent4: "CDBFC9", accent5: "E6DCE2", accent6: "F9E8EE",
-    hlink: "A23E62", folHlink: "4E4250",
+    dk1: "14213D", lt1: "FFFFFF", dk2: "0B1A33", lt2: "EEF2F7",
+    accent1: "D4A017", accent2: "2E5A88", accent3: "44546A", accent4: "B8C4D6", accent5: "D9E1EC", accent6: "FBF3DC",
+    hlink: "2E5A88", folHlink: "44546A",
   },
 };
 const HEX = THEME.colors;
 const MONO = "Consolas"; // code and function names
-const CODEBG = "F2E7ED"; // light grey behind inline code
-const TERM = "2E1A2B", TERM_TXT = "F5EEF3"; // dark terminal boxes for commands
+const CODEBG = "E8EDF4"; // light grey behind inline code
+const TERM = "0F1B2E", TERM_TXT = "EEF2F7"; // dark terminal boxes for commands
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in
@@ -41,7 +41,7 @@ pres.author = "Team AMENA";
 pres.title = "AMENA – Accountable Multi-party Endorsement Network for Aid";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
-const ACC_TXT = "A8426A", ACC_LIGHT = "F2A7C0"; // darker rose for text on light backgrounds, lighter rose for text on plum
+const ACC_TXT = "9C7410", ACC_LIGHT = "F2C94C"; // darker gold for text on light backgrounds, lighter gold for text on navy
 const NAVY = C.text1, ACC = C.accent1, TEAL = C.accent2, MUTED = C.accent3, PALE = C.accent4, RULE = C.accent5, SHADE = C.background2, WHITE = C.background1, WARM = C.accent6;
 
 // ------------------------------------------------------------------ layouts
@@ -51,7 +51,7 @@ pres.defineSlideMaster({
   background: { color: HEX.dk1 },
   objects: [
     { rect: { x: 0, y: 0, w: 0.28, h: 7.5, fill: { color: HEX.accent1 } } },
-    { rect: { x: 0, y: 7.2, w: 13.333, h: 0.3, fill: { color: "5C2753" } } },
+    { rect: { x: 0, y: 7.2, w: 13.333, h: 0.3, fill: { color: "1F3256" } } },
     { placeholder: { options: { name: "title", type: "title", x: 0.9, y: 1.1, w: 11.5, h: 1.15, fontSize: 72, bold: true, color: WHITE, align: "left", valign: "bottom", margin: 0 }, text: "" } },
     { placeholder: { options: { name: "body", type: "body", x: 0.9, y: 2.35, w: 11.5, h: 0.6, fontSize: 26, color: WHITE, align: "left", valign: "top", margin: 0 }, text: "" } },
   ],
@@ -61,7 +61,7 @@ pres.defineSlideMaster({
   background: { color: HEX.lt1 },
   objects: [
     { rect: { x: 0, y: 0, w: W, h: BAR_Y, fill: { color: HEX.dk1 } } },
-    { rect: { x: 0, y: BAR_Y, w: W, h: BAR_H, fill: { color: "6B3A63" } } },
+    { rect: { x: 0, y: BAR_Y, w: W, h: BAR_H, fill: { color: "34496E" } } },
     { placeholder: { options: { name: "title", type: "title", x: MX, y: 0.12, w: CW, h: 0.86, fontSize: 30, bold: true, color: WHITE, align: "left", valign: "middle", margin: 0 }, text: "" } },
     { text: { text: "AMENA", options: { x: MX, y: FOOT_Y, w: 3, h: 0.3, fontSize: 11, color: HEX.accent3, align: "left", valign: "middle", margin: 0 } } },
   ],
@@ -106,7 +106,7 @@ function card(slide, x, y, w, h, name, o = {}) {
 }
 function terminal(slide, lines, x, y, w, h, name, fontSize = 15) {
   rect(slide, x, y, w, h, TERM, name + " panel");
-  [HEX.accent1, "F2A7C0", HEX.accent2].forEach((c, i) => slide.addShape(pres.shapes.OVAL, { x: x + 0.18 + i * 0.22, y: y + 0.14, w: 0.13, h: 0.13, fill: { color: c }, line: { type: "none" }, objectName: `${name} dot ${i + 1}` }));
+  [HEX.accent1, "F2C94C", HEX.accent2].forEach((c, i) => slide.addShape(pres.shapes.OVAL, { x: x + 0.18 + i * 0.22, y: y + 0.14, w: 0.13, h: 0.13, fill: { color: c }, line: { type: "none" }, objectName: `${name} dot ${i + 1}` }));
   text(slide, lines.map((l, k) => ({ text: l, options: { breakLine: k < lines.length - 1 } })), { x: x + 0.22, y: y + 0.42, w: w - 0.35, h: h - 0.5, fontSize, fontFace: MONO, color: TERM_TXT, paraSpaceAfter: 3, objectName: name + " text" });
 }
 function heading(slide, t, x, y, w, o = {}) { text(slide, t, { x, y, w, h: 0.4, fontSize: 20, bold: true, valign: "middle", ...o }); }
@@ -154,9 +154,9 @@ add("Introduction", async (s) => {
   s.addText("Accountable Multi-party Endorsement Network for Aid", { placeholder: "body" });
   text(s, "Every dinar, traced.", { x: 0.9, y: 3.05, w: 11.5, h: 0.55, fontSize: 30, bold: true, italic: true, color: ACC_LIGHT, objectName: "Tagline" });
   rect(s, 0.9, 3.8, 3.2, 0.06, ACC, "Title rule");
-  text(s, "A federated blockchain for traceable charity donations in Tunisia", { x: 0.9, y: 4.05, w: 11.5, h: 0.45, fontSize: 22, color: "EADDE6", objectName: "Subtitle" });
+  text(s, "A federated blockchain for traceable charity donations in Tunisia", { x: 0.9, y: 4.05, w: 11.5, h: 0.45, fontSize: 22, color: "DCE3EE", objectName: "Subtitle" });
   text(s, "Roua Smida  ·  Ghayth Hajji  ·  Koussay Ghanmi  ·  Rooya Jelassi", { x: 0.9, y: 4.85, w: 11.5, h: 0.45, fontSize: 22, bold: true, color: WHITE, objectName: "Authors" });
-  text(s, "Blockchain course  ·  Tunis Business School  ·  December 2026", { x: 0.9, y: 5.38, w: 11.5, h: 0.4, fontSize: 18, color: "EADDE6", objectName: "Institute and date" });
+  text(s, "Blockchain course  ·  Tunis Business School  ·  December 2026", { x: 0.9, y: 5.38, w: 11.5, h: 0.4, fontSize: 18, color: "DCE3EE", objectName: "Institute and date" });
   notes(s, ROUA, "20 s", [
     "Good morning. We are team AMENA: Roua Smida, Ghayth Hajji, Koussay Ghanmi and Rooya Jelassi.",
     "AMENA stands for Accountable Multi-party Endorsement Network for Aid, and our tagline is 'Every dinar, traced'. The name also comes from the Tunisian word 'amena': trust, safekeeping.",
