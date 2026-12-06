@@ -18,9 +18,9 @@
     "actorLineColor": "#B9BCC2",
     "signalColor": "#22262E",
     "signalTextColor": "#22262E",
-    "noteBkgColor": "#DAA520",
+    "noteBkgColor": "#F5B800",
     "noteTextColor": "#FFFFFF",
-    "noteBorderColor": "#DAA520",
+    "noteBorderColor": "#F5B800",
     "sequenceNumberColor": "#FFFFFF"
   },
   "flowchart": { "htmlLabels": true, "curve": "basis" },
