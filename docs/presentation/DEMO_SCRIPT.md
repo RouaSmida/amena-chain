@@ -68,7 +68,7 @@ npx hardhat run scripts/deploy.ts --network besu
 
 **Say, while it runs (about 20 s):** "We deploy the three contracts Koussay presented: AmenaRoles, AmenaProcurement and AmenaPayments. This is the same bytecode we tested on Hardhat; nothing was changed for Besu. The script also gives each actor its role. Note that the bank, not the NGO, approves the supplier. Every deployment is itself a transaction that 3 of the 4 validators must agree on."
 
-### 2:00–3:45 · Step 3: run the scenario
+### 2:00–3:30 · Step 3: run the scenario
 
 ```bash
 npx hardhat run scripts/demo.ts --network besu
@@ -86,7 +86,7 @@ When it finishes, scroll up and **point at**:
 4. **Summary:** 10 successful transactions, 1 rejected, 955,337 gas, confirmation median about 2 s.
    "These are 4 nodes on one machine, so there is no network latency between sites in these timings."
 
-### Slide 17 · 3:45–4:05 · Explain what comes next
+### Slide 17 · 3:30–3:50 · Explain what comes next
 
 Switch to slide 17 for a few seconds.
 
@@ -94,7 +94,7 @@ Switch to slide 17 for a few seconds.
 
 Switch back to the terminal.
 
-### 4:05–5:10 · Step 4: stop 1 of the 4 validators
+### 3:50–5:10 · Step 4: stop 1 of the 4 validators
 
 ```bash
 docker stop amena-ngo-b
