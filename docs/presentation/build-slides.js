@@ -580,25 +580,25 @@ add("Development", async (s) => {
 add("Development", async (s) => {
   s.addText("Scenario: a 2,500 TND food order, step by step", { placeholder: "title" });
   text(s, [
-    { text: "Above 1,000 TND, so the controller must also approve. ", options: {} },
+    { text: "The order is above 1,000 TND, so the controller must also approve. ", options: {} },
     { text: "Each step is one signed transaction.", options: { color: MUTED } },
   ], { x: MX, y: 1.35, w: CW, h: 0.45, fontSize: 19, valign: "middle", objectName: "Scenario subtitle" });
   const phases = [
     { t: "1  Order and delivery", ic: fa.FaTruck, col: HEX.accent1, steps: [
-      ["Finance officer", "issues the order"],
-      ["Supplier", "accepts it"],
-      ["Supplier", "records the delivery receipt"],
+      ["The finance officer", " issues the order to an approved supplier."],
+      ["The supplier", " accepts the order."],
+      ["The supplier", " delivers and records the receipt."],
     ] },
     { t: "2  Evidence checked", ic: fa.FaClipboardCheck, col: HEX.accent2, steps: [
-      ["Representative", "co-signs: order Delivered"],
-      ["Supplier", "submits the invoice"],
-      ["Finance officer", "verifies the invoice"],
+      ["The representative", " confirms the delivery."],
+      ["The supplier", " sends the invoice."],
+      ["The finance officer", " verifies the invoice."],
     ] },
     { t: "3  Payment", ic: fa.FaBuildingColumns, col: HEX.dk1, steps: [
-      ["Finance officer", "requests the order amount"],
-      ["Treasurer", "approves"],
-      ["Controller", "co-signs (≠ treasurer)"],
-      ["Bank", "settles, records bank reference"],
+      ["The finance officer", " requests payment of the order amount."],
+      ["The treasurer", " approves the payment."],
+      ["The controller,", " a different person, also approves."],
+      ["The bank", " pays and records its reference."],
     ] },
   ];
   const gap = 0.4, cw = (CW - 2 * gap) / 3, top = 1.95, ch = 3.85;
@@ -615,7 +615,7 @@ add("Development", async (s) => {
       s.addShape(pres.shapes.OVAL, { x: x + 0.25, y: y + 0.05, w: 0.4, h: 0.4, fill: { color: NAVY }, line: { type: "none" }, objectName: `Step ${n} circle` });
       text(s, String(n), { x: x + 0.25, y: y + 0.05, w: 0.4, h: 0.4, fontSize: 14, bold: true, color: WHITE, align: "center", valign: "middle", objectName: `Step ${n} number` });
       text(s, [
-        { text: who, options: { bold: true, breakLine: true } },
+        { text: who, options: { bold: true } },
         { text: what, options: {} },
       ], { x: x + 0.8, y, w: cw - 0.95, h: rowH, fontSize: 16, objectName: `Step ${n} text` });
     });
@@ -627,14 +627,14 @@ add("Development", async (s) => {
   await badge(s, fa.FaBan, MX + 0.25, by + 0.15, 0.55, "Rejected attempt", "C25E00");
   text(s, [
     { text: "Payment requested before step 4? ", options: { bold: true } },
-    { text: "Rejected: ", options: {} },
+    { text: "It is rejected with ", options: {} },
     code("OrderNotPayable", { fontSize: 16 }),
-    { text: ". Nothing changes.", options: {} },
+    { text: " and nothing changes.", options: {} },
   ], { x: MX + 1.0, y: by, w: bw - 1.15, h: bh, fontSize: 18, valign: "middle", objectName: "Rejected attempt text" });
   card(s, tx, by, cw, bh, "Transactions card", { left: TEAL });
   text(s, [
-    { text: "10 transactions", options: { bold: true, color: ACC_TXT, breakLine: true } },
-    { text: "9 at or below 1,000 TND", options: { color: MUTED, fontSize: 16 } },
+    { text: "10 transactions in total", options: { bold: true, color: ACC_TXT, breakLine: true } },
+    { text: "9 for orders up to 1,000 TND", options: { color: MUTED, fontSize: 16 } },
   ], { x: tx + 0.3, y: by, w: cw - 0.4, h: bh, fontSize: 18, valign: "middle", objectName: "Tx count" });
   notes(s, ROOYA, "1 min", [
     "Our scenario: a food-parcel order of 2,500 TND, which is above 1,000 TND, so the controller must co-sign. Read the slide left to right, in three phases.",
