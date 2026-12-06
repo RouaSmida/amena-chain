@@ -54,7 +54,8 @@ function renderDiagrams(force) {
 // ------------------------------------------------------------------ helpers
 const FONT = "Calibri";
 const MONO = "Consolas";
-const ACCENT = "1F4E79";
+const ACCENT = "22262E";             // dark navy-charcoal, as in the slides
+const GOLD = "DAA520", GOLD_TXT = "B8860B", GOLD_TINT = "FAF1D9";
 const PAGE_W = 11906, MARGIN = 1300; // A4, ~2.3 cm margins
 const TEXT_W = PAGE_W - 2 * MARGIN;  // dxa
 const PX_PER_DXA = 96 / 1440;
@@ -112,14 +113,15 @@ function table(tok, cap) {
   const sum = len.reduce((a, b) => a + b, 0);
   const widths = len.map((l) => Math.round((l / sum) * TEXT_W));
   widths[ncol - 1] += TEXT_W - widths.reduce((a, b) => a + b, 0);
-  const border = { style: d.BorderStyle.SINGLE, size: 4, color: "BFBFBF" };
+  const border = { style: d.BorderStyle.SINGLE, size: 4, color: "C9CBD0" };
   const borders = { top: border, bottom: border, left: border, right: border };
+  const headBorders = { ...borders, top: { style: d.BorderStyle.SINGLE, size: 4, color: ACCENT }, bottom: { style: d.BorderStyle.SINGLE, size: 18, color: GOLD } };
   const cell = (tokens, i, header) => new d.TableCell({
     width: { size: widths[i], type: d.WidthType.DXA },
-    borders,
-    shading: header ? { type: d.ShadingType.CLEAR, color: "auto", fill: "DCE6F1" } : undefined,
+    borders: header ? headBorders : borders,
+    shading: header ? { type: d.ShadingType.CLEAR, color: "auto", fill: ACCENT } : undefined,
     margins: { top: 40, bottom: 40, left: 80, right: 80 },
-    children: [new d.Paragraph({ spacing: { before: 0, after: 0, line: 252 }, children: inline(tokens, { size: 18, bold: header || undefined }) })],
+    children: [new d.Paragraph({ spacing: { before: 0, after: 0, line: 252 }, children: inline(tokens, header ? { size: 18, bold: true, color: "FFFFFF" } : { size: 18 }) })],
   });
   const rows = [
     new d.TableRow({ tableHeader: true, cantSplit: true, children: tok.header.map((h, i) => cell(h.tokens, i, true)) }),
@@ -215,8 +217,8 @@ function blocks(tokens) {
       case "blockquote": {
         for (const p of t.tokens.filter((x) => x.type === "paragraph")) {
           out.push(new d.Paragraph({
-            shading: { type: d.ShadingType.CLEAR, color: "auto", fill: "FFF2CC" },
-            border: { left: { style: d.BorderStyle.SINGLE, size: 24, color: "C55A11", space: 8 } },
+            shading: { type: d.ShadingType.CLEAR, color: "auto", fill: GOLD_TINT },
+            border: { left: { style: d.BorderStyle.SINGLE, size: 24, color: GOLD, space: 8 } },
             indent: { left: 200, right: 120 }, spacing: { before: 120, after: 160 },
             children: inline(p.tokens),
           }));
@@ -239,9 +241,9 @@ function titlePage(meta) {
   return [
     p("", { spacing: { before: 2600 } }),
     p(meta.title, { spacing: { after: 200 } }, { size: 48, bold: true, color: ACCENT }),
-    ...(meta.tagline ? [p(meta.tagline, { spacing: { after: 200 } }, { size: 30, italics: true, color: ACCENT })] : []),
+    ...(meta.tagline ? [p(meta.tagline, { spacing: { after: 200 } }, { size: 30, bold: true, italics: true, color: GOLD_TXT })] : []),
     p(meta.subtitle, { spacing: { after: 600 },
-      border: { bottom: { style: d.BorderStyle.SINGLE, size: 12, color: ACCENT, space: 12 } } }, { size: 30, color: "404040" }),
+      border: { bottom: { style: d.BorderStyle.SINGLE, size: 18, color: GOLD, space: 12 } } }, { size: 30, color: "404040" }),
     p("Final project report", { spacing: { after: 900 } }, { size: 26, italics: true }),
     p("Team", { spacing: { after: 60 } }, { size: 22, bold: true, color: ACCENT }),
     p(meta.team, { spacing: { after: 400 } }, { size: 24 }),
@@ -263,8 +265,8 @@ function build() {
   const body = fm ? raw.slice(fm[0].length) : raw;
   const content = blocks(marked.lexer(body, { gfm: true }));
 
-  const heading = (size, before, after, color = ACCENT) => ({
-    run: { font: FONT, size, bold: true, color }, paragraph: { spacing: { before, after }, keepNext: true, keepLines: true } });
+  const heading = (size, before, after, color = ACCENT, rule = false) => ({
+    run: { font: FONT, size, bold: true, color }, paragraph: { spacing: { before, after }, keepNext: true, keepLines: true, ...(rule ? { border: { bottom: { style: d.BorderStyle.SINGLE, size: 12, color: GOLD, space: 4 } } } : {}) } });
   const doc = new d.Document({
     creator: "Team AMENA",
     title: `${meta.title} – ${meta.subtitle}`,
@@ -273,9 +275,9 @@ function build() {
     styles: {
       default: {
         document: { run: { font: FONT, size: 22 }, paragraph: { spacing: { after: 120, line: 276 } } },
-        heading1: heading(32, 360, 160),
+        heading1: heading(32, 360, 160, ACCENT, true),
         heading2: heading(26, 280, 120),
-        heading3: heading(23, 220, 100, "404040"),
+        heading3: heading(23, 220, 100, GOLD_TXT),
       },
       paragraphStyles: [
         { id: "Caption", name: "Caption", basedOn: "Normal", next: "Normal", quickFormat: true,
@@ -300,9 +302,10 @@ function build() {
       { properties: { page: { size: { width: PAGE_W, height: 16838 }, margin: { top: 1300, bottom: 1300, left: MARGIN, right: MARGIN },
           pageNumbers: { start: 1 } } },
         headers: { default: new d.Header({ children: [new d.Paragraph({ alignment: d.AlignmentType.RIGHT,
-          children: [new d.TextRun({ text: "AMENA – Accountable Multi-party Endorsement Network for Aid", size: 16, color: "808080" })] })] }) },
+          border: { bottom: { style: d.BorderStyle.SINGLE, size: 8, color: GOLD, space: 4 } },
+          children: [new d.TextRun({ text: "AMENA – Accountable Multi-party Endorsement Network for Aid", size: 16, color: "595959" })] })] }) },
         footers: { default: new d.Footer({ children: [new d.Paragraph({ alignment: d.AlignmentType.CENTER,
-          children: [new d.TextRun({ children: [d.PageNumber.CURRENT], size: 18, color: "808080" })] })] }) },
+          children: [new d.TextRun({ children: [d.PageNumber.CURRENT], size: 18, bold: true, color: ACCENT })] })] }) },
         children: content },
     ],
   });
